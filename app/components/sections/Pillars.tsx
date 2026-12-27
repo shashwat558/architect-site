@@ -1,148 +1,80 @@
 "use client";
 
 import Link from "next/link";
-import { motion, useInView } from "motion/react";
-import { useRef } from "react";
+import { motion } from "motion/react";
 import type { PillarItem, PillarsSectionData } from "../../data/types";
+import SectionHeading from "../ui/SectionHeading";
 
 export type PillarsProps = {
   data: PillarsSectionData;
 };
 
-const PillarCard = ({ pillar, index }: { pillar: PillarItem; index: number }) => {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
+const EASE = [0.16, 1, 0.3, 1] as const;
+// Pillar links come from the CMS; old content points at pages that were never
+// built (/eco-design, /our-method…). Anything unknown falls back to /process.
+const KNOWN_ROUTES = ["/process", "/about", "/projects", "/contact"];
+const safeHref = (href?: string) => (href && KNOWN_ROUTES.some((r) => href.startsWith(r)) ? href : "/process");
 
+function PillarCard({ pillar, index }: { pillar: PillarItem; index: number }) {
   return (
-    <motion.div
-      ref={ref}
-      className="relative flex flex-col h-full group pb-8 md:pb-0"
-      initial={{ opacity: 0, y: 40 }}
-      animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 40 }}
-      transition={{ duration: 0.8, delay: index * 0.2, ease: "easeOut" }}
+    <motion.article
+      className="group relative flex flex-col border-t border-[#3D2B1F]/15 pt-8 md:border-l md:border-t-0 md:px-8 md:pt-0 lg:px-10 md:first:border-l-0 md:first:pl-0"
+      initial={{ opacity: 0, y: 32 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-80px" }}
+      transition={{ duration: 0.9, delay: index * 0.1, ease: EASE }}
     >
-      {/* Animated Divider (Left side) */}
-      <motion.div 
-        className="absolute left-0 top-0 bottom-0 w-px bg-[#3D2B1F]/20 hidden md:block"
-        initial={{ height: 0 }}
-        animate={isInView ? { height: "100%" } : { height: 0 }}
-        transition={{ duration: 1, delay: 0.5, ease: "easeInOut" }}
-      />
-      
-      {/* For mobile, horizontal divider at top */}
-      <motion.div 
-        className="absolute left-0 top-0 right-0 h-px bg-[#3D2B1F]/20 md:hidden block"
-        initial={{ width: 0 }}
-        animate={isInView ? { width: "100%" } : { width: 0 }}
-        transition={{ duration: 1, delay: 0.2 }}
-      />
-
-      <div className="px-0 md:px-8 lg:px-12 pt-8 md:pt-0">
-         {/* Large Index Number */}
-        <motion.span 
-          className="block text-6xl md:text-8xl text-[#E5DDD0] font-serif font-light opacity-50 mb-0 md:-ml-4 group-hover:text-[#D97706]/20 transition-colors duration-500"
-        >
-          {pillar.id}
-        </motion.span>
-
-        {/* Title */}
-        <motion.h3 
-          className="text-3xl font-serif text-[#3D2B1F] mb-6 relative inline-block vibrate-text"
-        >
-          {pillar.title}
-          <span className="block h-px bg-[#3D2B1F] w-0 group-hover:w-full transition-all duration-500 mt-2" />
-        </motion.h3>
-
-        {/* Content Area */}
-        <div className="space-y-6 text-[#6B5B4F] text-sm leading-relaxed min-h-30">
-           {pillar.description && (
-            <p className="font-light text-base">{pillar.description}</p>
-          )}
-
-          {pillar.points && (
-             <ul className="space-y-6">
-                {pillar.points.map((point, i) => (
-                    <li key={i} className="flex flex-col gap-1">
-                        {point.highlight && <span className="font-medium text-[#3D2B1F]">{point.highlight}</span>}
-                        <span className="font-light">{point.text}</span>
-                    </li>
-                ))}
-            </ul>
-          )}
-
-          {pillar.outro && (
-            <p className="italic text-[#C4956A] border-l-2 border-[#C4956A] pl-4 py-1">
-                {pillar.outro}
-            </p>
-          )}
-        </div>
-
-        {/* Action Link */}
-        <div className="mt-8 pt-4">
-            <Link
-                href={pillar.link}
-                className="inline-flex items-center gap-2 text-[#3D2B1F] text-xs font-bold tracking-widest uppercase hover:text-[#D97706] transition-colors group/link"
-            >
-                Read More
-                <motion.span 
-                    className="inline-block"
-                    whileHover={{ x: 5 }}
-                >
-                    →
-                </motion.span>
-            </Link>
-        </div>
+      <div className="flex items-baseline justify-between">
+        <span className="t-caption text-[#B45309]">{pillar.id}</span>
+        <span aria-hidden="true" className="h-px w-10 bg-[#3D2B1F]/20 transition-all duration-500 group-hover:w-16 group-hover:bg-[#D97706]" />
       </div>
-    </motion.div>
+
+      <h3 className="mt-6 t-h3 text-[#3D2B1F]">{pillar.title}</h3>
+
+      <div className="mt-5 flex-1 space-y-5 t-small text-[#6B5B4F]">
+        {pillar.description ? <p className="t-body text-[#6B5B4F]">{pillar.description}</p> : null}
+
+        {pillar.points?.length ? (
+          <ul className="space-y-4">
+            {pillar.points.map((point, i) => (
+              <li key={i} className="grid grid-cols-[auto_1fr] gap-3">
+                <span aria-hidden="true" className="mt-[0.6em] size-1 rounded-full bg-[#D97706]" />
+                <span>
+                  {point.highlight ? <strong className="font-medium text-[#3D2B1F]">{point.highlight} </strong> : null}
+                  {point.text}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+
+        {pillar.outro ? (
+          <p className="border-l border-[#D97706] pl-4 font-serif text-[1.125rem] italic leading-snug text-[#3D2B1F]/80">
+            {pillar.outro}
+          </p>
+        ) : null}
+      </div>
+
+      <Link
+        href={safeHref(pillar.link)}
+        className="mt-8 inline-flex items-center gap-2 self-start text-sm font-medium text-[#3D2B1F] transition-colors hover:text-[#B45309]"
+      >
+        <span className="link-draw">How we work</span>
+        <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">→</span>
+      </Link>
+    </motion.article>
   );
-};
+}
 
 export default function Pillars({ data }: PillarsProps) {
-  const headerRef = useRef(null);
-  const isInView = useInView(headerRef, { once: true, margin: "-100px" });
-
   return (
-    <section className="py-24 px-6 md:px-12 lg:px-20 bg-transparent relative overflow-hidden">
-      
-      {/* Background decorative big text */}
-      <div className="absolute top-0 left-0 w-full overflow-hidden pointer-events-none opacity-[0.03]">
-        <h2 className="text-[20vw] leading-[0.8] font-serif text-[#3D2B1F] whitespace-nowrap -ml-[5vw]">
-          {data.backgroundText}
-        </h2>
-      </div>
-
-      <div className="w-full relative z-10">
-        <div className="flex flex-col mb-20 md:mb-32">
-             <motion.span 
-                ref={headerRef}
-                initial={{ opacity: 0, y: 20 }}
-                animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-                className="text-[#D97706] text-xs font-bold tracking-widest uppercase mb-4 vibrate-text"
-             >
-                {data.eyebrow}
-            </motion.span>
-            <motion.h2
-                initial={{ opacity: 0, y: 30 }}
-                animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
-                transition={{ delay: 0.1 }}
-                className="text-4xl md:text-5xl lg:text-6xl font-serif text-[#3D2B1F] vibrate-text"
-            >
-                {data.title} <span className="italic text-[#C4956A]">{data.subtitle}</span>
-            </motion.h2>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3">
+    <section aria-labelledby="pillars-title" className="py-20 md:py-28">
+      <div className="shell">
+        <SectionHeading id="pillars-title" eyebrow={data.eyebrow} index="02" title={data.title} accent={data.subtitle} />
+        <div className="mt-16 grid grid-cols-1 gap-12 md:mt-24 md:grid-cols-3 md:gap-0">
           {data.pillars.map((pillar, index) => (
             <PillarCard key={pillar.id} pillar={pillar} index={index} />
           ))}
-          
-          {/* Closing Divider for Desktop */}
-           <motion.div 
-            className="absolute right-0 top-0 bottom-0 w-px bg-[#3D2B1F]/20 hidden md:block"
-            initial={{ height: 0 }}
-            animate={isInView ? { height: "100%" } : { height: 0 }}
-            transition={{ duration: 1, delay: 0.8, ease: "easeInOut" }}
-          />
         </div>
       </div>
     </section>

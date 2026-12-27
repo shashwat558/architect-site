@@ -1,245 +1,262 @@
-"use client"
+"use client";
+
 import { motion } from "motion/react";
 import { useState, type FormEvent } from "react";
+import { studio } from "../config/navigation";
 
+const EASE = [0.16, 1, 0.3, 1] as const;
 
+const PROJECT_TYPES = [
+  "New home",
+  "Interior design",
+  "Renovation",
+  "Modular kitchen",
+  "Commercial space",
+  "Landscape",
+  "Something else",
+] as const;
 
+const EMPTY = {
+  firstName: "",
+  lastName: "",
+  email: "",
+  phone: "",
+  projectType: PROJECT_TYPES[0] as string,
+  message: "",
+};
 
-
-export default function Contact() {
-    const [formData, setFormData] = useState({
-        firstName: "",
-        lastName: "",
-        email: "",
-        projectType: "New Build",
-        message: "",
-    });
-    const [honeypot, setHoneypot] = useState("");
-    const [formStartedAt, setFormStartedAt] = useState(() => Date.now());
-    const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">(
-        "idle"
-    );
-
-    const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        if (status === "sending") return;
-
-        setStatus("sending");
-        try {
-            const res = await fetch("/api/contact", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    ...formData,
-                    honeypot,
-                    formStartedAt,
-                }),
-            });
-
-            if (!res.ok) {
-                setStatus("error");
-                return;
-            }
-
-            setFormData({
-                firstName: "",
-                lastName: "",
-                email: "",
-                projectType: "New Build",
-                message: "",
-            });
-            setHoneypot("");
-            setFormStartedAt(Date.now());
-            setStatus("success");
-        } catch (error) {
-            console.error("Contact form submission failed:", error);
-            setStatus("error");
-        }
-    };
-
+function Label({ htmlFor, children, optional }: { htmlFor: string; children: React.ReactNode; optional?: boolean }) {
   return (
-    <>
-      <main className="pt-32 pb-20 px-6 md:px-12 lg:px-20 max-w-[1920px] mx-auto">
-        <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="mb-20"
-        >
-            <h1 className="font-serif text-5xl md:text-7xl lg:text-8xl text-[var(--foreground)] mb-6 vibrate-text">
-                Get in Touch
-            </h1>
-            <p className="text-xl text-[var(--muted)] max-w-2xl">
-                We’d love to hear about your project. Whether you’re looking to build a new home, renovate an office, or just say hello.
-            </p>
-        </motion.div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-20">
-            <motion.div
-                initial={{ opacity: 0, x: -30 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.8, delay: 0.2 }}
-                className="space-y-12"
-            >
-                <div className="space-y-8">
-                    <div>
-                        <h3 className="font-serif text-2xl mb-4 text-[var(--foreground)] vibrate-text">Visit Us</h3>
-                        <address className="not-italic text-[var(--muted)] text-lg leading-relaxed">
-                            AD.RS Design Studio<br/>
-                            A-344, New Minal Residency,<br/>
-                            J.K. Road, Bhopal -21<br/>
-                            India
-                        </address>
-                    </div>
-
-                    <div>
-                        <h3 className="font-serif text-2xl mb-4 text-[var(--foreground)] vibrate-text">Contact</h3>
-                        <p className="text-[var(--muted)] text-lg mb-2">
-                           <a href="mailto:adrsdesignstudio@gmail.com" className="hover:text-[var(--accent)] transition-colors">adrsdesignstudio@gmail.com</a>
-                        </p>
-                        <p className="text-[var(--muted)] text-lg">
-                           <a href="tel:+919406557292" className="hover:text-[var(--accent)] transition-colors">+91 94065 57292</a>
-                        </p>
-                        <p className="text-[var(--muted)] text-lg">
-                           <a href="tel:+919406541910" className="hover:text-[var(--accent)] transition-colors">+91 94065 41910</a>
-                        </p>
-                    </div>
-
-                    <div>
-                        <h3 className="font-serif text-2xl mb-4 text-[var(--foreground)]">Follow</h3>
-                        <ul className="text-[var(--muted)] text-lg space-y-2">
-                            <li><a href="https://instagram.com/ad.rsdesignstudio" target="_blank" rel="noopener noreferrer" className="hover:text-[var(--accent)] transition-colors">Instagram — ad.rsdesignstudio</a></li>
-                            <li><a href="#" className="hover:text-[var(--accent)] transition-colors">LinkedIn</a></li>
-                            <li><a href="#" className="hover:text-[var(--accent)] transition-colors">Pinterest</a></li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div className="p-8 bg-[#EDE5D8] rounded-lg">
-                    <h4 className="font-serif text-xl mb-4">Careers</h4>
-                    <p className="text-[var(--muted)] mb-4">
-                        We are always looking for talented architects and designers. Send your portfolio to:
-                    </p>
-                    <a href="mailto:adrsdesignstudio@gmail.com" className="text-[var(--accent)] font-medium hover:underline">adrsdesignstudio@gmail.com</a>
-                </div>
-            </motion.div>
-
-            <motion.div
-                initial={{ opacity: 0, x: 30 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.8, delay: 0.4 }}
-            >
-                <form className="space-y-8" onSubmit={handleSubmit}>
-                    <input
-                        type="text"
-                        name="website"
-                        value={honeypot}
-                        onChange={(event) => setHoneypot(event.target.value)}
-                        className="hidden"
-                        tabIndex={-1}
-                        autoComplete="off"
-                        aria-hidden="true"
-                    />
-                    <input type="hidden" name="formStartedAt" value={formStartedAt} />
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                        <div className="space-y-2">
-                            <label htmlFor="firstName" className="text-sm uppercase tracking-wide text-[var(--muted)]">First Name</label>
-                            <input 
-                                type="text" 
-                                id="firstName" 
-                                className="w-full bg-transparent border-b border-[var(--muted)]/30 py-4 text-lg focus:outline-none focus:border-[var(--accent)] transition-colors"
-                                placeholder="Jane"
-                                value={formData.firstName}
-                                onChange={(event) =>
-                                    setFormData({ ...formData, firstName: event.target.value })
-                                }
-                            />
-                        </div>
-                        <div className="space-y-2">
-                            <label htmlFor="lastName" className="text-sm uppercase tracking-wide text-[var(--muted)]">Last Name</label>
-                            <input 
-                                type="text" 
-                                id="lastName" 
-                                className="w-full bg-transparent border-b border-[var(--muted)]/30 py-4 text-lg focus:outline-none focus:border-[var(--accent)] transition-colors"
-                                placeholder="Doe"
-                                value={formData.lastName}
-                                onChange={(event) =>
-                                    setFormData({ ...formData, lastName: event.target.value })
-                                }
-                            />
-                        </div>
-                    </div>
-
-                    <div className="space-y-2">
-                        <label htmlFor="email" className="text-sm uppercase tracking-wide text-[var(--muted)]">Email</label>
-                        <input 
-                            type="email" 
-                            id="email" 
-                            className="w-full bg-transparent border-b border-[var(--muted)]/30 py-4 text-lg focus:outline-none focus:border-[var(--accent)] transition-colors"
-                            placeholder="jane@example.com"
-                            value={formData.email}
-                            onChange={(event) =>
-                                setFormData({ ...formData, email: event.target.value })
-                            }
-                        />
-                    </div>
-
-                    <div className="space-y-2">
-                        <label htmlFor="scope" className="text-sm uppercase tracking-wide text-[var(--muted)]">Project Scope</label>
-                         <select
-                            id="scope"
-                            className="w-full bg-transparent border-b border-[var(--muted)]/30 py-4 text-lg focus:outline-none focus:border-[var(--accent)] transition-colors appearance-none"
-                            value={formData.projectType}
-                            onChange={(event) =>
-                                setFormData({ ...formData, projectType: event.target.value })
-                            }
-                        >
-                            <option>New Build</option>
-                            <option>Renovation</option>
-                            <option>Interior Design</option>
-                            <option>Commercial</option>
-                            <option>Other</option>
-                        </select>
-                    </div>
-
-                    <div className="space-y-2">
-                        <label htmlFor="message" className="text-sm uppercase tracking-wide text-[var(--muted)]">Message</label>
-                        <textarea 
-                            id="message" 
-                            rows={4} 
-                            className="w-full bg-transparent border-b border-[var(--muted)]/30 py-4 text-lg focus:outline-none focus:border-[var(--accent)] transition-colors resize-none"
-                            placeholder="Tell us about your project..."
-                            value={formData.message}
-                            onChange={(event) =>
-                                setFormData({ ...formData, message: event.target.value })
-                            }
-                        />
-                    </div>
-
-                    <div className="pt-8">
-                        <button 
-                            type="submit"
-                            disabled={status === "sending"}
-                            className="px-8 py-4 bg-[var(--foreground)] text-[#FAF6F1] rounded-full text-lg hover:bg-[var(--accent)] transition-colors duration-300"
-                        >
-                            {status === "sending" ? "Sending..." : "Send Message"}
-                        </button>
-                        {status === "success" ? (
-                            <p className="mt-4 text-sm text-[var(--accent)]">
-                                Thanks! We’ll get back to you soon.
-                            </p>
-                        ) : null}
-                        {status === "error" ? (
-                            <p className="mt-4 text-sm text-red-600">
-                                Something went wrong. Please try again.
-                            </p>
-                        ) : null}
-                    </div>
-                </form>
-            </motion.div>
-        </div>
-      </main>
-    </>
+    <label htmlFor={htmlFor} className="flex items-baseline justify-between t-eyebrow text-[#3D2B1F]/60">
+      {children}
+      {optional ? <span className="normal-case tracking-normal text-[#3D2B1F]/35">optional</span> : null}
+    </label>
   );
 }
 
+export default function Contact() {
+  const [formData, setFormData] = useState(EMPTY);
+  const [honeypot, setHoneypot] = useState("");
+  const [formStartedAt, setFormStartedAt] = useState(() => Date.now());
+  const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
+
+  const set = (key: keyof typeof EMPTY) => (e: { target: { value: string } }) =>
+    setFormData((d) => ({ ...d, [key]: e.target.value }));
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (status === "sending") return;
+    setStatus("sending");
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...formData, honeypot, formStartedAt }),
+      });
+      if (!res.ok) {
+        setStatus("error");
+        return;
+      }
+      setFormData(EMPTY);
+      setHoneypot("");
+      setFormStartedAt(Date.now());
+      setStatus("success");
+    } catch (error) {
+      console.error("Contact form submission failed:", error);
+      setStatus("error");
+    }
+  };
+
+  return (
+    <main className="pt-32 pb-12 md:pt-44 md:pb-20">
+      <div className="shell">
+        <motion.header
+          className="max-w-4xl"
+          initial={{ opacity: 0, y: 28 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1, ease: EASE }}
+        >
+          <p className="flex items-center gap-3 t-eyebrow text-[#B45309]">
+            <span aria-hidden="true" className="h-px w-8 bg-current opacity-60" />
+            Contact
+          </p>
+          <h1 className="mt-6 t-h1 text-[#3D2B1F]">
+            Tell us about <span className="t-accent text-[#B45309]">the place you imagine.</span>
+          </h1>
+          <p className="mt-6 max-w-[50ch] t-lead text-[#6B5B4F]">
+            A new home, a kitchen, an office or a garden — share a few lines and we&rsquo;ll get back to you to set up a
+            first conversation.
+          </p>
+        </motion.header>
+
+        <div className="mt-16 grid grid-cols-1 gap-16 md:mt-24 lg:grid-cols-12 lg:gap-12">
+          {/* Details */}
+          <motion.aside
+            className="lg:col-span-4"
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1, delay: 0.15, ease: EASE }}
+          >
+            <dl className="divide-y divide-[#3D2B1F]/15 border-y border-[#3D2B1F]/15">
+              <div className="py-6">
+                <dt className="t-eyebrow text-[#3D2B1F]/50">Visit</dt>
+                <dd className="mt-3">
+                  <address className="not-italic t-body text-[#3D2B1F]">
+                    {studio.addressLines.map((l) => (
+                      <span key={l} className="block">{l}</span>
+                    ))}
+                  </address>
+                  <a href={studio.mapsHref} target="_blank" rel="noopener noreferrer" className="link-draw mt-3 inline-block text-sm font-medium text-[#B45309]">
+                    Open in Maps ↗
+                  </a>
+                </dd>
+              </div>
+              <div className="py-6">
+                <dt className="t-eyebrow text-[#3D2B1F]/50">Write</dt>
+                <dd className="mt-3">
+                  <a href={`mailto:${studio.email}`} className="link-draw break-all t-body text-[#3D2B1F] hover:text-[#B45309]">
+                    {studio.email}
+                  </a>
+                </dd>
+              </div>
+              <div className="py-6">
+                <dt className="t-eyebrow text-[#3D2B1F]/50">Call</dt>
+                <dd className="mt-3 space-y-1">
+                  {studio.phones.map((p) => (
+                    <a key={p.href} href={p.href} className="link-draw block w-fit tabular-nums t-body text-[#3D2B1F] hover:text-[#B45309]">
+                      {p.label}
+                    </a>
+                  ))}
+                </dd>
+              </div>
+              <div className="py-6">
+                <dt className="t-eyebrow text-[#3D2B1F]/50">Follow</dt>
+                <dd className="mt-3">
+                  <a href={studio.instagram.href} target="_blank" rel="noopener noreferrer" className="link-draw t-body text-[#3D2B1F] hover:text-[#B45309]">
+                    Instagram {studio.instagram.handle} ↗
+                  </a>
+                </dd>
+              </div>
+            </dl>
+
+            <div className="mt-8 bg-[#EDE5D8]/70 p-6">
+              <p className="t-h4 text-[#3D2B1F]">Careers</p>
+              <p className="mt-2 t-small text-[#6B5B4F]">
+                Architects and designers who care about detail — send your portfolio to{" "}
+                <a href={`mailto:${studio.email}`} className="link-draw font-medium text-[#B45309]">{studio.email}</a>.
+              </p>
+            </div>
+          </motion.aside>
+
+          {/* Form */}
+          <motion.div
+            className="lg:col-span-7 lg:col-start-6"
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1, delay: 0.25, ease: EASE }}
+          >
+            <form className="space-y-9" onSubmit={handleSubmit} noValidate={false}>
+              <input
+                type="text"
+                name="website"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+                className="hidden"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+              />
+
+              <fieldset>
+                <legend className="t-eyebrow text-[#3D2B1F]/60">Project type</legend>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {PROJECT_TYPES.map((type) => {
+                    const active = formData.projectType === type;
+                    return (
+                      <label
+                        key={type}
+                        className={`cursor-pointer border px-4 py-2 text-sm font-medium transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#D97706] ${
+                          active
+                            ? "border-[#3D2B1F] bg-[#3D2B1F] text-[#FAF6F1]"
+                            : "border-[#3D2B1F]/15 text-[#3D2B1F]/75 hover:border-[#3D2B1F]/50"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="projectType"
+                          value={type}
+                          checked={active}
+                          onChange={set("projectType")}
+                          className="sr-only"
+                        />
+                        {type}
+                      </label>
+                    );
+                  })}
+                </div>
+              </fieldset>
+
+              <div className="grid grid-cols-1 gap-9 md:grid-cols-2 md:gap-8">
+                <div>
+                  <Label htmlFor="firstName">First name</Label>
+                  <input id="firstName" type="text" required autoComplete="given-name" className="field" placeholder="Aarav" value={formData.firstName} onChange={set("firstName")} />
+                </div>
+                <div>
+                  <Label htmlFor="lastName">Last name</Label>
+                  <input id="lastName" type="text" required autoComplete="family-name" className="field" placeholder="Sharma" value={formData.lastName} onChange={set("lastName")} />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-9 md:grid-cols-2 md:gap-8">
+                <div>
+                  <Label htmlFor="email">Email</Label>
+                  <input id="email" type="email" required autoComplete="email" className="field" placeholder="you@example.com" value={formData.email} onChange={set("email")} />
+                </div>
+                <div>
+                  <Label htmlFor="phone" optional>Phone</Label>
+                  <input id="phone" type="tel" autoComplete="tel" inputMode="tel" className="field" placeholder="+91" value={formData.phone} onChange={set("phone")} />
+                </div>
+              </div>
+
+              <div>
+                <Label htmlFor="message">About the project</Label>
+                <textarea
+                  id="message"
+                  required
+                  rows={5}
+                  className="field resize-none leading-relaxed"
+                  placeholder="Where is the site, what's the size, and how do you want it to feel?"
+                  value={formData.message}
+                  onChange={set("message")}
+                />
+              </div>
+
+              <div className="flex flex-col gap-4 pt-2 sm:flex-row sm:items-center sm:justify-between">
+                <button type="submit" disabled={status === "sending"} className="btn btn-solid disabled:opacity-60">
+                  {status === "sending" ? "Sending…" : "Send enquiry"}
+                  {status !== "sending" ? (
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                      <path d="M7 17L17 7M17 7H7M17 7V17" />
+                    </svg>
+                  ) : null}
+                </button>
+                <p role="status" aria-live="polite" className="t-small">
+                  {status === "success" ? (
+                    <span className="text-[#15803D]">Thank you — we&rsquo;ll be in touch shortly.</span>
+                  ) : status === "error" ? (
+                    <span className="text-[#B91C1C]">
+                      Something went wrong. Please try again, or email{" "}
+                      <a className="underline" href={`mailto:${studio.email}`}>{studio.email}</a>.
+                    </span>
+                  ) : (
+                    <span className="text-[#3D2B1F]/45">All fields except phone are required.</span>
+                  )}
+                </p>
+              </div>
+            </form>
+          </motion.div>
+        </div>
+      </div>
+    </main>
+  );
+}

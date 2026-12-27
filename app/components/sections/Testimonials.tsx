@@ -1,123 +1,89 @@
 "use client";
 
 import Image from "next/image";
-import type { TestimonialsSectionData } from "../../data/types";
+import type { Testimonial, TestimonialsSectionData } from "../../data/types";
+import SectionHeading from "../ui/SectionHeading";
 
 type TestimonialsProps = {
   data: TestimonialsSectionData;
 };
 
-export default function Testimonials({ data }: TestimonialsProps) {
-  // Create rows to move in opposite directions
-  // Row 1: Original order, duplicated for seamless loop
-  const row1Items = [...data.testimonials, ...data.testimonials];
+function initials(name: string) {
+  return name
+    .split(/\s|&/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase())
+    .join("");
+}
 
-  // Row 2: Shifted order, duplicated for seamless loop
-  const shifted = [
-    ...data.testimonials.slice(3),
-    ...data.testimonials.slice(0, 3),
-  ];
-  const row2Items = [...shifted, ...shifted];
+function Card({ t }: { t: Testimonial }) {
+  return (
+    <figure className="flex w-[min(84vw,26rem)] shrink-0 flex-col justify-between border border-[#3D2B1F]/10 bg-[#FAF6F1]/70 p-7 md:p-8">
+      <blockquote>
+        <span aria-hidden="true" className="block font-serif text-5xl leading-[0.6] text-[#D97706]">&ldquo;</span>
+        <p className="mt-4 font-serif text-[1.1875rem] leading-[1.45] tracking-[-0.005em] text-[#3D2B1F]">{t.text}</p>
+      </blockquote>
+      <figcaption className="mt-8 flex items-center gap-3.5 border-t border-[#3D2B1F]/10 pt-5">
+        {t.image ? (
+          <span className="relative size-10 shrink-0 overflow-hidden rounded-full">
+            <Image src={t.image} alt="" fill sizes="40px" className="object-cover" />
+          </span>
+        ) : (
+          <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-[#EDE5D8] t-caption text-[#3D2B1F]/70">
+            {initials(t.author)}
+          </span>
+        )}
+        <span className="min-w-0">
+          <span className="block truncate text-sm font-medium text-[#3D2B1F]">{t.author}</span>
+          <span className="block truncate t-caption text-[#3D2B1F]/50">
+            {[t.role, t.project].filter(Boolean).join(" · ")}
+          </span>
+        </span>
+      </figcaption>
+    </figure>
+  );
+}
+
+export default function Testimonials({ data }: TestimonialsProps) {
+  const list = data.testimonials;
+  const half = Math.ceil(list.length / 2);
+  // Two rows drifting in opposite directions; each row is doubled for a seamless loop.
+  const rowA = list.length > 3 ? list.slice(0, half) : list;
+  const rowB = list.length > 3 ? list.slice(half) : list;
 
   return (
-    <section className="py-24 md:py-32 border-t border-b border-[#E5DDD0]/50 overflow-hidden relative cv-auto">
+    <section aria-labelledby="testimonials-title" className="cv-auto overflow-hidden border-y border-[#3D2B1F]/10 py-20 md:py-28">
+      <div className="shell">
+        <SectionHeading
+          id="testimonials-title"
+          eyebrow={data.eyebrow}
+          index="03"
+          title={data.title}
+          accent={data.subtitle}
+          align="center"
+        />
+      </div>
 
-      <div className="max-w-[1920px] mx-auto px-6 md:px-12 lg:px-20">
-        {/* Section Header */}
-        <div className="mb-16 md:mb-20 text-center max-w-lg mx-auto">
-          <span className="text-[#D97706] text-xs font-mono font-bold tracking-widest uppercase mb-3 block">
-            {data.eyebrow}
-          </span>
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-serif text-[#3D2B1F] leading-tight font-light">
-            {data.title}{" "}
-            <span className="italic font-normal text-[#9CAF7E]">{data.subtitle}</span>
-          </h2>
-        </div>
-
-        {/* Carousel Tracks */}
-        <div className="hover-pause flex flex-col gap-8 w-full relative">
-          {/* Row 1 (Left scrolling) */}
-          <div className="flex overflow-hidden select-none w-full mask-gradient">
-            <div className="marquee-track flex gap-6 animate-marquee-left">
-              {row1Items.map((testimonial, idx) => (
-                <div
-                  key={`r1-${testimonial.id}-${idx}`}
-                  className="w-[300px] md:w-[420px] flex-shrink-0 bg-white/40 hover:bg-white/80 border border-[#3D2B1F]/10 rounded-2xl md:rounded-3xl p-6 md:p-8 flex flex-col justify-between transition-all duration-300 shadow-[0_4px_20px_rgba(61,43,31,0.02)] hover:shadow-[0_12px_30px_rgba(61,43,31,0.05)] hover:scale-[1.01]"
-                >
-                  <div className="mb-6">
-                    <span className="font-serif text-4xl text-[#9CAF7E]/40 mb-1 leading-none block">“</span>
-                    <p className="font-serif text-sm md:text-base text-[#3D2B1F] leading-relaxed italic">
-                      {testimonial.text}
-                    </p>
+      <div className="hover-pause mt-14 flex flex-col gap-5 md:mt-20 md:gap-6">
+        {[rowA, rowB].map((row, r) => {
+          // Pad each set to at least 6 cards so one set is wider than any
+          // screen — otherwise a gap opens at the loop seam on wide displays.
+          const set = Array.from({ length: Math.max(1, Math.ceil(6 / Math.max(1, row.length))) }, () => row).flat();
+          return (
+            <div key={r} className="mask-gradient flex overflow-hidden">
+              <div
+                className={`marquee-track flex w-max gap-5 pr-5 md:gap-6 md:pr-6 ${r === 0 ? "animate-marquee-left" : "animate-marquee-right"}`}
+              >
+                {[...set, ...set].map((t, i) => (
+                  <div key={`${t.id}-${i}`} aria-hidden={i >= row.length ? true : undefined}>
+                    <Card t={t} />
                   </div>
-
-                  <div className="flex items-center gap-4 border-t border-[#3D2B1F]/5 pt-4">
-                    {testimonial.image && (
-                      <div className="relative w-10 h-10 md:w-12 md:h-12 rounded-full overflow-hidden flex-shrink-0 border border-[#3D2B1F]/10">
-                        <Image
-                          src={testimonial.image}
-                          alt={testimonial.author}
-                          fill
-                          className="object-cover"
-                          sizes="48px"
-                        />
-                      </div>
-                    )}
-                    <div>
-                      <h4 className="font-serif text-xs md:text-sm font-bold text-[#3D2B1F]">
-                        {testimonial.author}
-                      </h4>
-                      <p className="font-mono text-[9px] md:text-[10px] uppercase tracking-widest text-[#9CAF7E] mt-0.5">
-                        {testimonial.role} &bull; {testimonial.project}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
-
-          {/* Row 2 (Right scrolling) */}
-          <div className="flex overflow-hidden select-none w-full mask-gradient">
-            <div className="marquee-track flex gap-6 animate-marquee-right">
-              {row2Items.map((testimonial, idx) => (
-                <div
-                  key={`r2-${testimonial.id}-${idx}`}
-                  className="w-[300px] md:w-[420px] flex-shrink-0 bg-white/40 hover:bg-white/80 border border-[#3D2B1F]/10 rounded-2xl md:rounded-3xl p-6 md:p-8 flex flex-col justify-between transition-all duration-300 shadow-[0_4px_20px_rgba(61,43,31,0.02)] hover:shadow-[0_12px_30px_rgba(61,43,31,0.05)] hover:scale-[1.01]"
-                >
-                  <div className="mb-6">
-                    <span className="font-serif text-4xl text-[#9CAF7E]/40 mb-1 leading-none block">“</span>
-                    <p className="font-serif text-sm md:text-base text-[#3D2B1F] leading-relaxed italic">
-                      {testimonial.text}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-4 border-t border-[#3D2B1F]/5 pt-4">
-                    {testimonial.image && (
-                      <div className="relative w-10 h-10 md:w-12 md:h-12 rounded-full overflow-hidden flex-shrink-0 border border-[#3D2B1F]/10">
-                        <Image
-                          src={testimonial.image}
-                          alt={testimonial.author}
-                          fill
-                          className="object-cover"
-                          sizes="48px"
-                        />
-                      </div>
-                    )}
-                    <div>
-                      <h4 className="font-serif text-xs md:text-sm font-bold text-[#3D2B1F]">
-                        {testimonial.author}
-                      </h4>
-                      <p className="font-mono text-[9px] md:text-[10px] uppercase tracking-widest text-[#9CAF7E] mt-0.5">
-                        {testimonial.role} &bull; {testimonial.project}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+          );
+        })}
       </div>
     </section>
   );

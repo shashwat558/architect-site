@@ -1,118 +1,334 @@
 @import "tailwindcss";
 
+/* ──────────────────────────────────────────────────────────────────────────
+   Ad.Rs Design Studio — design tokens
+   Warm paper, umber ink, one amber accent. Everything else is a tint of these.
+   ────────────────────────────────────────────────────────────────────────── */
 :root {
-  --background: #FAF6F1;
-  --foreground: #3D2B1F;
-  --accent: #D97706;
+  --background: #FAF6F1;   /* paper */
+  --foreground: #3D2B1F;   /* umber ink */
+  --accent: #D97706;       /* amber */
+  --accent-deep: #B45309;
   --accent-light: #C4956A;
-  --muted: #6B5B4F;
-  --card-bg: #EDE5D8;
+  --muted: #6B5B4F;        /* body text on paper */
+  --stone: #9B8B7A;        /* captions, labels */
+  --card-bg: #EDE5D8;      /* sand */
+  --line: rgba(61, 43, 31, 0.14);
+  --line-strong: rgba(61, 43, 31, 0.28);
+
+  /* shadcn-compatible semantic tokens (used by components/ui/*) */
+  --primary: #D97706;
+  --primary-foreground: #FAF6F1;
+  --secondary: #EDE5D8;
+  --secondary-foreground: #3D2B1F;
+  --muted-foreground: #6B5B4F;
+  --destructive: #B91C1C;
+  --destructive-foreground: #FAF6F1;
+  --border: #E5DDD0;
+  --ring: #D97706;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-serif: var(--font-playfair);
+  --color-paper: var(--background);
+  --color-ink: var(--foreground);
+  --color-sand: var(--card-bg);
+  --color-stone: var(--stone);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-deep: var(--accent-deep);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-line: var(--line);
+  --color-ring: var(--ring);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-cabinet), var(--font-geist-sans), ui-sans-serif, sans-serif;
+  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @theme inline {
   --animate-aurora: aurora 60s linear infinite;
   @keyframes aurora {
-    from {
-      background-position:
-        50% 50%,
-        50% 50%;
-    }
-    to {
-      background-position:
-        350% 50%,
-        350% 50%;
-    }
+    from { background-position: 50% 50%, 50% 50%; }
+    to { background-position: 350% 50%, 350% 50%; }
   }
 }
 
-* {
-  box-sizing: border-box;
+/* ──────────────────────────────────────────────────────────────────────────
+   Type scale — fluid, one utility per role. Sizes interpolate between a
+   390px phone and a 1440px desktop so headings never jump at breakpoints.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/* Hero-scale statement */
+@utility t-display {
+  font-family: var(--ff-display);
+  font-weight: 700;
+  font-size: clamp(2.6rem, 1.55rem + 4.3vw, 6.25rem);
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+/* Page titles */
+@utility t-h1 {
+  font-family: var(--ff-display);
+  font-weight: 700;
+  font-size: clamp(2.5rem, 1.6rem + 3.7vw, 5.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.032em;
+  text-wrap: balance;
+}
+/* Section titles */
+@utility t-h2 {
+  font-family: var(--ff-display);
+  font-weight: 700;
+  font-size: clamp(2rem, 1.45rem + 2.3vw, 3.75rem);
+  line-height: 1.02;
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+}
+/* Card / block titles */
+@utility t-h3 {
+  font-family: var(--ff-display);
+  font-weight: 500;
+  font-size: clamp(1.375rem, 1.2rem + 0.75vw, 1.875rem);
+  line-height: 1.12;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+/* Small titles inside cards and lists */
+@utility t-h4 {
+  font-family: var(--ff-display);
+  font-weight: 500;
+  font-size: 1.125rem;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+/* The quiet half of a headline: Instrument Serif italic, sized by its parent.
+   Optically a touch larger and tighter than the grotesk beside it. */
+@utility t-accent {
+  font-family: var(--ff-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  font-size: 1.06em;
+}
+/* Drafting label above a title */
+@utility t-eyebrow {
+  font-family: var(--ff-mono);
+  font-weight: 500;
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+/* Intro paragraph */
+@utility t-lead {
+  font-size: clamp(1.0625rem, 0.98rem + 0.4vw, 1.3125rem);
+  line-height: 1.55;
+  letter-spacing: -0.006em;
+  text-wrap: pretty;
+}
+@utility t-body {
+  font-size: 1rem;
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+@utility t-small {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+/* Technical caption: indices, years, coordinates */
+@utility t-caption {
+  font-family: var(--ff-mono);
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+/* Page shell: one max width and gutter rhythm for the whole site */
+@utility shell {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 0.6rem + 2.6vw, 4rem);
 }
 
+/* ──────────────────────────────────────────────────────────────────────────
+   Components
+   ────────────────────────────────────────────────────────────────────────── */
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    min-height: 3rem;
+    padding: 0 1.625rem;
+    border-radius: 0;
+    font-family: var(--ff-sans);
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.005em;
+    white-space: nowrap;
+    transition: background-color 0.3s var(--ease-out-expo), color 0.3s var(--ease-out-expo),
+      border-color 0.3s var(--ease-out-expo), transform 0.3s var(--ease-out-expo),
+      box-shadow 0.3s var(--ease-out-expo);
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn svg { transition: transform 0.35s var(--ease-out-expo); }
+  .btn:hover svg { transform: translate(2px, -2px); }
+
+  .btn-solid {
+    background: var(--foreground);
+    color: var(--background);
+  }
+  .btn-solid:hover { background: var(--accent); }
+
+  .btn-accent {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 10px 24px -10px rgba(217, 119, 6, 0.55);
+  }
+  .btn-accent:hover { background: var(--accent-deep); }
+
+  .btn-outline {
+    border: 1px solid var(--line-strong);
+    color: var(--foreground);
+  }
+  .btn-outline:hover {
+    border-color: var(--foreground);
+    background: var(--foreground);
+    color: var(--background);
+  }
+
+  /* Underline that draws in from the left on hover */
+  .link-draw {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.45s var(--ease-out-expo), color 0.25s;
+    padding-bottom: 2px;
+  }
+  .link-draw:hover,
+  .link-draw:focus-visible { background-size: 100% 1px; }
+
+  /* A hairline rule */
+  .rule { height: 1px; background: var(--line); border: 0; }
+
+  /* Form field: underline input with floating focus colour */
+  .field {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--line-strong);
+    padding: 0.875rem 0;
+    font-size: 1.0625rem;
+    color: var(--foreground);
+    border-radius: 0;
+    transition: border-color 0.25s;
+  }
+  .field::placeholder { color: color-mix(in oklab, var(--stone) 70%, transparent); }
+  .field:focus { outline: none; border-bottom-color: var(--accent); }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Base
+   ────────────────────────────────────────────────────────────────────────── */
+* { box-sizing: border-box; }
+
 html {
-  /* Removed scroll-behavior: smooth — Lenis handles smooth scrolling;
-     having both active causes double-smooth jank */
+  /* No scroll-behavior: smooth — Lenis handles it; both together double-smooth. */
   scrollbar-gutter: stable;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  /* Simplified background — removed background-attachment: fixed (causes repaint on every scroll frame on mobile) */
+  /* Real custom properties for the type utilities below. They're declared on
+     <body> because that's where next/font puts --font-cabinet etc.; the
+     @theme inline tokens above only exist inside Tailwind's own classes. */
+  --ff-display: var(--font-cabinet), var(--font-geist-sans), ui-sans-serif, sans-serif;
+  --ff-serif: var(--font-instrument), ui-serif, Georgia, serif;
+  --ff-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --ff-mono: var(--font-geist-mono), ui-monospace, monospace;
+  /* No background-attachment: fixed — it repaints on every scroll frame on mobile. */
   background: linear-gradient(180deg, #FAF6F1 0%, #EDE5D8 100%);
   color: var(--foreground);
-  font-family: var(--font-sans), sans-serif;
+  font-family: var(--ff-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  font-optical-sizing: auto;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   position: relative;
   min-height: 100vh;
   margin: 0;
   padding: 0;
-  line-height: 1.6;
 }
 
-/* Noise Texture — moved to low z-index and simplified.
-   Previous: z-index 9999 forced EVERY layer to composite above it.
-   Now: z-index 1 and only composites once. */
+/* Paper grain — fixed, low z-index, composited once */
 body::before {
   content: "";
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  inset: 0;
   pointer-events: none;
   z-index: 1;
   opacity: 0.03;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-  will-change: auto;
 }
 
-/* Headings */
 h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-serif), serif;
+  font-family: var(--ff-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
   margin: 0;
   padding: 0;
 }
 
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+p { text-wrap: pretty; }
+
+::selection {
+  background: var(--accent);
+  color: #fff;
 }
 
-::-webkit-scrollbar-track {
-  background: var(--card-bg);
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
 }
 
-::-webkit-scrollbar-thumb {
-  background: var(--muted);
-  border-radius: 4px;
-}
+/* Scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--card-bg); }
+::-webkit-scrollbar-thumb { background: var(--stone); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--foreground); }
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--foreground);
-}
+.hide-scrollbar::-webkit-scrollbar { display: none; }
+.hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-/* Hide scrollbar for horizontal scroll sections */
-.hide-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-
-.hide-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-/* Custom cursor mode — toggled by the CustomCursor component on desktop only.
-   Inputs and textareas keep their text caret; everything else uses the dot. */
+/* Custom cursor mode — toggled by CustomCursor on desktop only.
+   Inputs keep their text caret; everything else uses the dot. */
 html.custom-cursor-active,
-html.custom-cursor-active body {
-  cursor: none;
-}
+html.custom-cursor-active body,
 html.custom-cursor-active a,
 html.custom-cursor-active button,
 html.custom-cursor-active [role="button"] {
@@ -125,24 +341,45 @@ html.custom-cursor-active [contenteditable="true"] {
   cursor: auto;
 }
 
-/* Vibrating text animation — only runs on hover now instead of continuously.
-   This saves significant CPU since ~15+ elements had this running infinitely. */
-@keyframes vibrate {
-  0%, 100% { transform: translate(0, 0); }
-  25% { transform: translate(-0.5px, 0.5px); }
-  50% { transform: translate(0.5px, -0.5px); }
-  75% { transform: translate(-0.5px, -0.5px); }
+/* Legacy hook kept as a no-op so older markup doesn't break. */
+.vibrate-text { display: inline-block; }
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Intro loader — shown once per browser session.
+   An inline script in <head> sets html[data-intro="seen"] before first paint
+   on return visits, so neither the loader nor a hidden page ever flashes.
+   ────────────────────────────────────────────────────────────────────────── */
+html[data-intro="seen"] [data-intro-loader] { display: none !important; }
+html[data-intro="seen"] [data-intro-gate] {
+  opacity: 1 !important;
+  visibility: visible !important;
 }
 
-.vibrate-text {
-  display: inline-block;
+/* Testimonials marquee */
+@keyframes marquee-left {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+@keyframes marquee-right {
+  0% { transform: translate3d(-50%, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+.animate-marquee-left { animation: marquee-left 60s linear infinite; }
+.animate-marquee-right { animation: marquee-right 60s linear infinite; }
+.hover-pause:hover .marquee-track { animation-play-state: paused; }
+
+/* content-visibility on below-fold sections: the browser skips layout/paint
+   while off screen. `auto` remembers the rendered size after first paint. */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 800px;
 }
 
-.vibrate-text:hover {
-  animation: vibrate 0.3s ease-in-out;
+.mask-gradient {
+  mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
 }
 
-/* Respect prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -151,58 +388,5 @@ html.custom-cursor-active [contenteditable="true"] {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-  
-  html {
-    scroll-behavior: auto;
-  }
-  
-  .vibrate-text:hover {
-    animation: none;
-  }
-}
-/* Testimonials infinite marquee — moved from inline <style> to avoid hydration FOUC */
-@keyframes marquee-left {
-  0% { transform: translateX(0%); }
-  100% { transform: translateX(-50%); }
-}
-@keyframes marquee-right {
-  0% { transform: translateX(-50%); }
-  100% { transform: translateX(0%); }
-}
-.animate-marquee-left {
-  animation: marquee-left 45s linear infinite;
-}
-.animate-marquee-right {
-  animation: marquee-right 45s linear infinite;
-}
-.hover-pause:hover .marquee-track {
-  animation-play-state: paused;
-}
-
-/* content-visibility: auto on below-fold heavy sections — the browser skips
-   layout and paint for off-screen sections, dramatically reducing TBT.
-   `auto` keeps the last rendered size (no jump on revisit); 800px is the
-   first-visit estimate. NOTE: width must be `auto`, not 0 — a 0 width
-   collapses the box while skipped and shifts layout when revealed. */
-.cv-auto {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 800px;
-}
-
-/* mask-gradient for testimonials carousel edges */
-.mask-gradient {
-  mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    black 8%,
-    black 92%,
-    transparent 100%
-  );
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    black 8%,
-    black 92%,
-    transparent 100%
-  );
+  html { scroll-behavior: auto; }
 }

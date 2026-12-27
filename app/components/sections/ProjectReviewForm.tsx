@@ -40,8 +40,8 @@ export default function ProjectReviewForm({ projectTitle }: ProjectReviewFormPro
     <section className="py-20 md:py-32 border-t border-[#3D2B1F]/10">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
         <div className="lg:col-span-4 space-y-6">
-          <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#D97706]">Leave a Review</span>
-          <h3 className="font-serif text-3xl md:text-4xl text-[#3D2B1F]">
+          <span className="t-eyebrow text-[#B45309]">Leave a Review</span>
+          <h3 className="t-h3 text-[#3D2B1F]">
             Share your experience{projectTitle ? ` with ${projectTitle}` : ""}
           </h3>
           <p className="text-[#6B5B4F] text-lg leading-relaxed">

@@ -1,49 +1,49 @@
 "use client";
 
 import Link from "next/link";
+import { motion } from "motion/react";
 import type { ProjectCTAData } from "../../data/types";
+import GrainGradient from "../ui/GrainGradient";
 
 export type ProjectCTAProps = {
   data: ProjectCTAData;
 };
 
+const EASE = [0.16, 1, 0.3, 1] as const;
+
 export default function ProjectCTA({ data }: ProjectCTAProps) {
   return (
-    <section className="py-16 px-6 md:px-12 lg:px-20 bg-transparent">
-      <div className="relative w-full rounded-2xl bg-[#EDE5D8]/30 border border-[#3D2B1F]/10 overflow-hidden hover:bg-[#EDE5D8]/50 transition-colors duration-500">
-        <div className="flex flex-col items-center justify-center py-24 md:py-32 text-center relative z-10 px-6">
-          <div className="space-y-8 max-w-2xl mx-auto">
-            <h2 className="text-3xl md:text-5xl lg:text-7xl text-[#3D2B1F] leading-[1.1] vibrate-text">
-              <span className="font-serif italic font-light block mb-2">{data.headline}</span>
-              <span className="font-serif">{data.subheadline}</span>
-            </h2>
-            <p className="text-[#6B5B4F] text-base md:text-lg leading-relaxed font-light">
-              {data.description}
-            </p>
-            <Link
-              href={data.ctaHref}
-              className="group inline-flex items-center gap-2 border border-[#3D2B1F] hover:bg-[#3D2B2F] hover:text-[#FAF6F1] text-[#3D2B1F] px-8 py-4 rounded-full text-sm tracking-widest uppercase transition-all duration-300 relative pointer-events-auto"
-            >
+    <section aria-labelledby="cta-title" className="py-16 md:py-24">
+      <div className="shell">
+        <motion.div
+          className="relative isolate overflow-hidden px-6 py-20 text-center text-[#FAF6F1] md:py-32"
+          initial={{ opacity: 0, y: 32 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 1, ease: EASE }}
+        >
+          <GrainGradient tone="ember" />
+
+          <p className="t-eyebrow text-[#FAF6F1]/55">{data.footerLabel.replace(/[()]/g, "").trim() || "Start a project"}</p>
+          <h2 id="cta-title" className="mx-auto mt-6 max-w-[18ch] t-h2 !text-[clamp(2.25rem,1.4rem+3.6vw,5rem)]">
+            {data.headline} <span className="t-accent text-[#F0B266]">{data.subheadline}</span>
+          </h2>
+          <p className="mx-auto mt-6 max-w-[46ch] t-lead text-[#FAF6F1]/70">{data.description}</p>
+          <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <Link href={data.ctaHref} className="btn btn-accent">
               {data.ctaLabel}
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                className="group-hover:translate-x-1 transition-transform"
-              >
-                <path d="M5 12h14M12 5l7 7-7 7" />
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="M7 17L17 7M17 7H7M17 7V17" />
               </svg>
             </Link>
+            <Link
+              href="/process"
+              className="btn border border-[#FAF6F1]/25 text-[#FAF6F1] hover:border-[#FAF6F1] hover:bg-[#FAF6F1] hover:text-[#3D2B1F]"
+            >
+              See how we work
+            </Link>
           </div>
-        </div>
-        <div className="absolute bottom-6 left-0 right-0 text-center pointer-events-none">
-           <p className="text-[#9B8B7A] text-sm tracking-widest uppercase opacity-60">
-              {data.footerLabel}
-            </p>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

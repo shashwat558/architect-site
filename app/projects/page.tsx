@@ -95,7 +95,7 @@ export default async function ProjectsPage() {
   const projectCards = sanityProjects.map(toProjectCard);
 
   const projectsContentData: ProjectsContentData = {
-    heading: "Our Work",
+    heading: "The work,",
     categories: ["All", ...uniqueCategories],
     projects: projectCards,
     emptyMessage: "No projects in this category yet.",
@@ -129,10 +129,11 @@ export default async function ProjectsPage() {
           __html: JSON.stringify(portfolioSchema),
         }}
       />
-      <main className="pt-32 pb-20 px-6 md:px-12 lg:px-20 max-w-[1920px] mx-auto">
-        <ProjectsContent data={projectsContentData} />
-
-        <div className="mt-32">
+      <main className="pt-32 md:pt-44">
+        <div className="shell">
+          <ProjectsContent data={projectsContentData} />
+        </div>
+        <div className="mt-20 md:mt-32">
           <ProjectCTA data={projectCTAData} />
         </div>
       </main>

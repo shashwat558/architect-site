@@ -28,6 +28,14 @@ export default function sanityImageLoader({ src, width, quality }: LoaderParams)
     return url.toString()
   }
 
+  // With `loader: "custom"` Next disables its built-in /_next/image optimizer,
+  // so routing local files there 404s (that's why the static fallbacks —
+  // about-hero, footer, logo — never rendered). Serve them straight from
+  // /public instead; they're pre-sized WebP. The `w` param only keeps Next's
+  // "loader ignores width" check quiet and is ignored by the static server.
+  if (src.startsWith('/')) {
+    return `${src}?w=${width}`
+  }
   const q = quality ?? 75
   return `/_next/image?url=${encodeURIComponent(src)}&w=${width}&q=${q}`
 }

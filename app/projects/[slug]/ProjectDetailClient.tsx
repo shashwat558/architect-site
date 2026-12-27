@@ -34,7 +34,7 @@ const ParallaxImage = ({
   return (
     <div ref={ref} className={`relative overflow-hidden ${aspectRatio} ${className}`}>
       <motion.div style={{ y, scale }} className="absolute inset-[-10%] w-[120%] h-[120%]">
-        <Image src={src} alt={alt} fill className="object-cover" />
+        <Image src={src} alt={alt} fill sizes="(max-width: 768px) 100vw, 90vw" className="object-cover" />
       </motion.div>
     </div>
   );
@@ -73,7 +73,7 @@ const SmoothLine = () => {
 
 const MaterialBoard = ({ materials }: { materials: ProjectDetail["materials"] }) => (
   <section className="py-20 md:py-32 border-t border-[#3D2B1F]/10">
-    <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-[#D97706] mb-12">
+    <h3 className="t-eyebrow text-[#B45309] mb-12">
       Material Palette
     </h3>
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8">
@@ -87,10 +87,10 @@ const MaterialBoard = ({ materials }: { materials: ProjectDetail["materials"] })
           className="group"
         >
           <div className="aspect-square relative overflow-hidden rounded-sm mb-4 bg-[#EDE5D8] flex items-center justify-center">
-            <span className="font-serif text-2xl text-[#3D2B1F]/30">{mat.name[0]}</span>
+            <span className="font-display font-bold text-3xl text-[#3D2B1F]/20">{mat.name[0]}</span>
           </div>
-          <p className="font-serif text-lg text-[#3D2B1F]">{mat.name}</p>
-          <span className="text-xs text-[#9B8B7A] uppercase tracking-widest">{mat.origin}</span>
+          <p className="t-h4 text-[#3D2B1F]">{mat.name}</p>
+          <span className="mt-1 block t-caption text-[#3D2B1F]/50">{mat.origin}</span>
         </motion.div>
       ))}
     </div>
@@ -100,15 +100,15 @@ const MaterialBoard = ({ materials }: { materials: ProjectDetail["materials"] })
 const ProjectCredits = ({ team }: { team: ProjectDetail["team"] }) => (
   <section className="py-20 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 border-t border-[#3D2B1F]/10">
     <div className="md:col-span-1">
-      <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-[#D97706]">Project Team</h3>
+      <h3 className="t-eyebrow text-[#B45309]">Project Team</h3>
     </div>
     <div className="md:col-span-1 lg:col-span-3 grid grid-cols-2 md:grid-cols-3 gap-8">
       {team.map((member, i) => (
         <div key={i}>
-          <span className="text-[10px] uppercase tracking-widest text-[#9B8B7A] block mb-1">
+          <span className="t-caption text-[#3D2B1F]/50 block mb-1.5">
             {member.role}
           </span>
-          <span className="text-sm font-medium text-[#3D2B1F]">{member.name}</span>
+          <span className="t-h4 text-[#3D2B1F]">{member.name}</span>
         </div>
       ))}
     </div>
@@ -178,7 +178,7 @@ export default function ProjectDetailClient({ project }: { project: ProjectDetai
       {/* ── Hero ── */}
       <section className="relative min-h-[110vh] flex flex-col justify-between pt-32 pb-12 overflow-hidden">
         <div className="absolute top-0 right-0 p-4 md:p-12 opacity-30">
-          <span className="text-6xl sm:text-7xl md:text-[8vw] leading-none font-serif text-[#ECE5D9] select-none">
+          <span className="font-display font-bold tracking-[-0.05em] text-6xl sm:text-7xl md:text-[8vw] leading-none text-[#3D2B1F]/[0.09] select-none tabular-nums">
             {year}
           </span>
         </div>
@@ -186,24 +186,22 @@ export default function ProjectDetailClient({ project }: { project: ProjectDetai
         <div className="px-4 sm:px-6 md:px-12 lg:px-20 max-w-[1920px] mx-auto w-full z-10 relative mt-16 md:mt-20">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1 }}>
             <div className="flex flex-col md:flex-row items-baseline gap-2 md:gap-8 mb-4">
-              <span className="text-xs md:text-sm tracking-[0.2em] uppercase text-[#D97706] font-medium">
+              <span className="t-eyebrow text-[#B45309]">
                 {project.category}
               </span>
               {project.subtitle && (
-                <span className="text-xs md:text-sm tracking-[0.2em] uppercase text-[#9B8B7A]">
+                <span className="t-eyebrow text-[#3D2B1F]/50">
                   {project.subtitle}
                 </span>
               )}
             </div>
 
-            <h1 className="font-serif text-6xl sm:text-7xl md:text-[12vw] leading-[0.95] md:leading-[0.85] text-[#3D2B1F] tracking-tighter mix-blend-multiply break-words">
-              {firstLine}
+            <h1 className="font-display font-bold text-[clamp(3rem,1.4rem+7.5vw,10rem)] leading-[0.9] tracking-[-0.045em] text-[#3D2B1F] break-words">
+              <span className="block">{firstLine}</span>
+              {secondLine && (
+                <span className="block t-accent text-[#B45309] ml-[6vw] md:ml-[10vw]">{secondLine}</span>
+              )}
             </h1>
-            {secondLine && (
-              <h1 className="font-serif text-6xl sm:text-7xl md:text-[12vw] leading-[0.95] md:leading-[0.85] text-[#3D2B1F] tracking-tighter mix-blend-multiply ml-[6vw] md:ml-[10vw] break-words">
-                {secondLine}
-              </h1>
-            )}
           </motion.div>
         </div>
 
@@ -231,8 +229,8 @@ export default function ProjectDetailClient({ project }: { project: ProjectDetai
         <div className="grid grid-cols-2 md:grid-cols-5 gap-6 sm:gap-8 border-t border-[#3D2B1F]/20 pt-8">
           {project.meta?.map((item, i) => (
             <div key={i} className="flex flex-col gap-2">
-              <span className="text-[10px] uppercase tracking-widest text-[#9B8B7A]">{item.label}</span>
-              <span className="text-sm md:text-base font-medium">{item.value}</span>
+              <span className="t-caption text-[#3D2B1F]/50">{item.label}</span>
+              <span className="t-h4 text-[#3D2B1F]">{item.value}</span>
             </div>
           ))}
         </div>
@@ -244,36 +242,36 @@ export default function ProjectDetailClient({ project }: { project: ProjectDetai
         <section className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-24 py-12 sm:py-20 md:py-32">
           <div className="md:col-span-4 lg:col-span-3">
             <div className="sticky top-32">
-              <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-[#D97706] mb-4">
+              <h2 className="t-eyebrow text-[#B45309] mb-4">
                 The Narrative
               </h2>
-              <p className="font-serif text-2xl md:text-3xl italic text-[#3D2B1F]/60">
-                &quot;A dialogue between light and stone.&quot;
+              <p className="font-serif text-[clamp(1.5rem,1.2rem+1vw,2.125rem)] italic leading-[1.2] text-[#3D2B1F]/70">
+                {project.subtitle || "Drawn around the way it is lived in."}
               </p>
             </div>
           </div>
 
           <div className="md:col-span-8 lg:start-6 lg:col-span-6 space-y-16">
             <div>
-              <RevealText className="text-3xl md:text-4xl lg:text-5xl font-serif leading-[1.2] mb-12">
+              <RevealText className="font-display font-medium text-[clamp(1.75rem,1.3rem+1.8vw,3rem)] leading-[1.14] tracking-[-0.022em] text-[#3D2B1F] mb-10">
                 {project.brief}
               </RevealText>
-              <p className="text-lg md:text-xl text-[#6B5B4F] leading-relaxed font-light">
+              <p className="t-lead text-[#6B5B4F] max-w-[60ch]">
                 {project.approach}
               </p>
             </div>
             <SmoothLine />
             {(project.challenge || project.solution) && (
-              <div className="grid grid-cols-2 gap-8">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
                 {project.challenge && (
                   <div>
-                    <h3 className="uppercase text-xs tracking-widest font-bold mb-4">Challenge</h3>
+                    <h3 className="t-eyebrow text-[#3D2B1F]/60 mb-4">Challenge</h3>
                     <p className="text-sm text-[#6B5B4F] leading-relaxed">{project.challenge}</p>
                   </div>
                 )}
                 {project.solution && (
                   <div>
-                    <h3 className="uppercase text-xs tracking-widest font-bold mb-4">Solution</h3>
+                    <h3 className="t-eyebrow text-[#3D2B1F]/60 mb-4">Solution</h3>
                     <p className="text-sm text-[#6B5B4F] leading-relaxed">{project.solution}</p>
                   </div>
                 )}
@@ -321,7 +319,7 @@ export default function ProjectDetailClient({ project }: { project: ProjectDetai
                             className="filter sepia-[0.3] contrast-[0.9]"
                           />
                           <div className="flex justify-between items-end mt-4">
-                            <span className="block text-[10px] uppercase tracking-widest text-[#D97706] font-bold">
+                            <span className="block t-caption text-[#B45309]">
                               Concept 0{i + 1}
                             </span>
                             <span className="font-serif text-sm italic text-[#3D2B1F]">
@@ -348,7 +346,7 @@ export default function ProjectDetailClient({ project }: { project: ProjectDetai
                           alt={img.alt ?? `Gallery image ${i + 1}`}
                           aspectRatio={img.aspectRatio ?? "aspect-[16/9]"}
                         />
-                        <span className="block mt-4 text-[10px] uppercase tracking-widest text-[#9B8B7A]">
+                        <span className="block mt-4 t-caption text-[#3D2B1F]/50">
                           0{i + 1} — View
                         </span>
                       </div>
@@ -377,20 +375,20 @@ export default function ProjectDetailClient({ project }: { project: ProjectDetai
         {project.team?.length > 0 && <ProjectCredits team={project.team} />}
 
         {/* Next Project CTA */}
-        <section className="mt-40 md:mt-60 border-t border-[#3D2B1F]">
+        <section className="mt-32 md:mt-48 border-t border-[#3D2B1F]/20">
           <Link
             href={nextProjectHref}
             className="group block relative overflow-hidden pt-20 pb-20 md:pt-32 md:pb-32"
           >
             <div className="relative z-10 flex flex-col items-center justify-center">
-              <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#D97706] mb-6 block">
+              <span className="t-eyebrow text-[#B45309] mb-6 block">
                 {nextProjectSlug ? "Next Project" : "Back to Portfolio"}
               </span>
-              <h2 className="font-serif text-5xl sm:text-6xl md:text-9xl text-[#3D2B1F] group-hover:translate-x-4 transition-transform duration-500 text-center break-words px-4">
+              <h2 className="font-display font-bold tracking-[-0.045em] leading-[0.95] text-[clamp(2.75rem,1.4rem+6vw,8rem)] text-[#3D2B1F] group-hover:text-[#B45309] transition-colors duration-500 text-center break-words px-4">
                 {nextProjectName}
               </h2>
               <div className="mt-8 flex items-center gap-4 opacity-0 group-hover:opacity-100 transition-all duration-500 translate-y-4 group-hover:translate-y-0">
-                <span className="text-sm uppercase tracking-widest">
+                <span className="t-caption">
                   {nextProjectSlug ? "View Case Study" : "View All"}
                 </span>
                 <span className="text-xl">→</span>

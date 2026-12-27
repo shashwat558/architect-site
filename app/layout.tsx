@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Playfair_Display } from "next/font/google";
 import "./globals.css";
+import { fontVariables } from "./fonts";
+import { INTRO_STORAGE_KEY } from "./lib/intro-key";
 import { CursorProvider } from "./context/CursorContext";
 import CustomCursor from "./components/ui/CustomCursor";
 import SmoothScroll from "./components/ui/SmoothScroll";
@@ -19,17 +20,9 @@ export const viewport: Viewport = {
   colorScheme: "light",
 };
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-  display: "swap", // Avoid font swap flash
-});
-
-const playfair = Playfair_Display({
-  variable: "--font-playfair",
-  subsets: ["latin"],
-  display: "swap",
-});
+// Runs before first paint: if the intro already played this session, flag
+// <html> so CSS hides the loader and reveals the page with no flash.
+const introScript = `try{if(sessionStorage.getItem(${JSON.stringify(INTRO_STORAGE_KEY)})==="1")document.documentElement.dataset.intro="seen"}catch(e){}`;
 
 
 export const metadata: Metadata = {
@@ -119,8 +112,9 @@ export default async function RootLayout({
   }
   return (
     <>
-      <html lang="en">
+      <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: introScript }} />
         {/* JSON-LD Schema Markup - Organization */}
         <script
           type="application/ld+json"
@@ -205,7 +199,7 @@ export default async function RootLayout({
         />
       </head>
       <body
-        className={`${geistSans.variable} ${playfair.variable} antialiased relative min-h-screen`}
+        className={`${fontVariables} antialiased relative min-h-screen`}
       >
         <CursorProvider>
           <SmoothScroll>

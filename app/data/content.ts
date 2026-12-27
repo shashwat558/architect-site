@@ -208,7 +208,7 @@ export const pillarsSectionData: PillarsSectionData = {
       title: "Eco-design",
       description:
         "We prioritize the use of sustainable, recycled, or responsibly sourced materials, collaborating as much as possible with local suppliers and artisans. This approach allows us to design environmentally friendly spaces while ensuring a refined and contemporary aesthetic.",
-      link: "/eco-design",
+      link: "/process",
     },
     {
       id: "02",
@@ -227,7 +227,7 @@ export const pillarsSectionData: PillarsSectionData = {
           text: "Bio-sourced materials, refurbished second-hand furniture, local craftsmen: Because a beautiful space should never cost the environment dearly.",
         },
       ],
-      link: "/our-method",
+      link: "/process",
     },
     {
       id: "03",
@@ -235,13 +235,13 @@ export const pillarsSectionData: PillarsSectionData = {
       description:
         'The future of housing lies not in "bigger", but in "better designed".',
       points: [
-        { text: "Fewer square meters, more meaning." },
+        { text: "Fewer square feet, more meaning." },
         { text: "Fewer possessions, more well-being." },
         { text: "Less waste, more intelligence." },
       ],
       outro:
-        "AD.RS Design is the art of creating harmonious, sustainable and perfectly optimized living spaces where every square centimeter finds its purpose and where you find your balance.",
-      link: "/our-convictions",
+        "AD.RS Design is the art of creating harmonious, sustainable and perfectly optimized living spaces where every corner has a purpose and you find your balance.",
+      link: "/about",
     },
   ],
 };
@@ -249,13 +249,13 @@ export const pillarsSectionData: PillarsSectionData = {
 // ─── Project CTA ──────────────────────────────────────────────────────────────
 
 export const projectCTAData: ProjectCTAData = {
-  headline: "Do you have a",
-  subheadline: "project in mind?",
+  headline: "Have a project",
+  subheadline: "in mind?",
   description:
-    "At AD.RS DESIGN, each project is conceived as a unique experience, at the crossroads of interior architecture and ephemeral scenography.",
-  ctaLabel: "Get in touch",
+    "Tell us about the site, the people who will live in it and the feeling you want to come home to. We take it from the first sketch to the final handover.",
+  ctaLabel: "Start a project",
   ctaHref: "/contact",
-  footerLabel: "( Explore )",
+  footerLabel: "Start a project",
 };
 
 // ─── Team ─────────────────────────────────────────────────────────────────────
@@ -271,9 +271,9 @@ export const teamSectionData: TeamSectionData = {
       id: 1,
       name: "Elena Rodriguez",
       title: "Principal Architect",
-      image: "/about-hero.png",
+      image: "/about-hero.webp",
       bio: "Elena serves as the visionary force behind AD.RS Design. With over 15 years of experience in high-end residential and commercial architecture, she believes that spaces should allow life to unfold naturally. Her approach combines rigorous structural logic with a deep sensitivity to light and material.",
-      gallery: ["/about-hero.png"],
+      gallery: ["/about-hero.webp"],
       socials: [
         { name: "LinkedIn", url: "#" },
         { name: "Instagram", url: "#" },
@@ -284,9 +284,9 @@ export const teamSectionData: TeamSectionData = {
       id: 2,
       name: "Marcus Chen",
       title: "Lead Designer",
-      image: "/about-hero.png",
+      image: "/about-hero.webp",
       bio: "Marcus brings a sculptor's eye to interior spaces. A graduate of RISD, his philosophy centers on the dialogue between object and void. He specializes in bespoke furniture design and spatial planning, ensuring that every centimeter of a project serves both function and contemplation.",
-      gallery: ["/about-hero.png"],
+      gallery: ["/about-hero.webp"],
       socials: [
         { name: "LinkedIn", url: "#" },
         { name: "Behance", url: "#" },
@@ -297,9 +297,9 @@ export const teamSectionData: TeamSectionData = {
       id: 3,
       name: "Sophia Williams",
       title: "Interior Specialist",
-      image: "/about-hero.png",
+      image: "/about-hero.webp",
       bio: "Sophia is the master of atmosphere. With a background in textile design, she curates palettes that evoke warmth and serenity. She oversees the selection of fabrics, finishes, and fixtures, ensuring a cohesive tactile experience throughout every AD.RS project.",
-      gallery: ["/about-hero.png"],
+      gallery: ["/about-hero.webp"],
       socials: [
         { name: "LinkedIn", url: "#" },
         { name: "Instagram", url: "#" },
@@ -310,9 +310,9 @@ export const teamSectionData: TeamSectionData = {
       id: 4,
       name: "Daniel Foster",
       title: "Project Manager",
-      image: "/about-hero.png",
+      image: "/about-hero.webp",
       bio: "Daniel is the bridge between vision and reality. He ensures that complex designs are executed with precision, on time and on budget. His technical expertise and calm leadership style make him indispensable in navigating the complexities of construction and renovation.",
-      gallery: ["/about-hero.png"],
+      gallery: ["/about-hero.webp"],
       socials: [
         { name: "LinkedIn", url: "#" },
         { name: "Email", url: "#" },
@@ -322,9 +322,9 @@ export const teamSectionData: TeamSectionData = {
       id: 5,
       name: "Amara Okonkwo",
       title: "Sustainability Lead",
-      image: "/about-hero.png",
+      image: "/about-hero.webp",
       bio: "Amara champions the ecological conscience of the studio. She researches and integrates bio-sourced materials and energy-efficient systems. Her goal is to prove that luxury and sustainability are not mutually exclusive, but rather synergistic.",
-      gallery: ["/about-hero.png"],
+      gallery: ["/about-hero.webp"],
       socials: [
         { name: "LinkedIn", url: "#" },
         { name: "Twitter", url: "#" },
@@ -335,9 +335,9 @@ export const teamSectionData: TeamSectionData = {
       id: 6,
       name: "Luca Moretti",
       title: "Technical Director",
-      image: "/about-hero.png",
+      image: "/about-hero.webp",
       bio: "Luca translates abstract concepts into buildable structures. With a background in structural engineering, he solves the most challenging design problems. He loves pushing the boundaries of what materials can do, exploring new joinery techniques and structural systems.",
-      gallery: ["/about-hero.png"],
+      gallery: ["/about-hero.webp"],
       socials: [
         { name: "LinkedIn", url: "#" },
         { name: "GitHub", url: "#" },

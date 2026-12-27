@@ -9,6 +9,6 @@ export const getActiveLoader = () =>
   dynamic(() => import("./CinematicLoader"), {
     ssr: false,
     loading: () => (
-      <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#0d0d0d]" />
+      <div data-intro-loader className="fixed inset-0 z-[9999] bg-black" />
     ),
   });

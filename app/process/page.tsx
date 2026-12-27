@@ -1,10 +1,11 @@
 "use client";
 
 import { useRef, useState, useEffect } from "react";
-import { motion, useScroll, useInView, useSpring, useTransform, AnimatePresence } from "motion/react";
+import { motion, useScroll, useInView, useSpring, useTransform, AnimatePresence, useReducedMotion, type Variants } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import GrainGradient from "../components/ui/GrainGradient";
 
 const processSteps = [
   {
@@ -130,6 +131,46 @@ const processSteps = [
   },
 ];
 
+// ── Shared scroll-reveal variants ──
+const cardVariants: Variants = {
+  hidden: { opacity: 0, y: 56 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] },
+  },
+};
+
+const listVariants: Variants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.07, delayChildren: 0.15 } },
+};
+
+const listItemVariants: Variants = {
+  hidden: { opacity: 0, x: -14 },
+  visible: { opacity: 1, x: 0, transition: { duration: 0.4, ease: "easeOut" } },
+};
+
+const dividerVariants: Variants = {
+  hidden: { scaleX: 0, opacity: 0 },
+  visible: { scaleX: 1, opacity: 1, transition: { duration: 0.6, ease: "easeOut" } },
+};
+
+const ctaVariants: Variants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.12 } },
+};
+
+const ctaItem: Variants = {
+  hidden: { opacity: 0, y: 28 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] } },
+};
+
+const ctaLineMask: Variants = {
+  hidden: { y: "110%" },
+  visible: { y: "0%", transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1] } },
+};
+
 // Interactive scroll element for the right side
 const RightScrollTrigger = ({
   step,
@@ -139,6 +180,7 @@ const RightScrollTrigger = ({
   setActiveStep: (id: number) => void;
 }) => {
   const elementRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion() ?? false;
   const isInView = useInView(elementRef, {
     once: false,
     margin: "-35% 0px -45% 0px", // Trigger when center of element reaches center of screen
@@ -154,10 +196,22 @@ const RightScrollTrigger = ({
     <div
       ref={elementRef}
       id={`step-${step.id}`}
-      className="min-h-[75vh] lg:min-h-screen flex items-center py-16 scroll-mt-24"
+      className="min-h-[70vh] lg:min-h-[88vh] flex items-center py-16 scroll-mt-24"
     >
-      <div className="w-full relative bg-white border border-[#3D2B1F]/10 p-6 sm:p-12 rounded-3xl shadow-[0_4px_30px_rgba(61,43,31,0.02)] hover:shadow-[0_20px_50px_rgba(217,119,6,0.06)] hover:border-[#D97706]/20 transition-all duration-500 overflow-hidden group">
-        <div className="absolute top-0 left-0 w-full h-[3px] bg-gradient-to-r from-[#3D2B1F]/20 via-[#D97706] to-[#3D2B1F]/20" />
+      <motion.div
+        initial={reduceMotion ? { opacity: 0 } : "hidden"}
+        whileInView={reduceMotion ? { opacity: 1 } : "visible"}
+        viewport={{ once: true, margin: "-60px" }}
+        variants={cardVariants}
+        className="w-full relative bg-white border border-[#3D2B1F]/10 p-6 sm:p-12 rounded-3xl shadow-[0_4px_30px_rgba(61,43,31,0.02)] hover:shadow-[0_20px_50px_rgba(217,119,6,0.06)] hover:border-[#D97706]/20 transition-all duration-500 overflow-hidden group"
+      >
+        <motion.div
+          initial={{ scaleX: 0 }}
+          whileInView={{ scaleX: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 1, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
+          className="absolute top-0 left-0 w-full h-[3px] origin-left bg-gradient-to-r from-[#3D2B1F]/20 via-[#D97706] to-[#3D2B1F]/20"
+        />
         <div className="absolute -right-20 -bottom-20 w-40 h-40 bg-[#D97706]/5 rounded-full blur-3xl opacity-50 group-hover:opacity-100 transition-opacity" />
 
         {/* Mobile-only header details */}
@@ -170,14 +224,20 @@ const RightScrollTrigger = ({
               {step.duration}
             </span>
           </div>
-          <h3 className="text-3xl font-serif text-[#3D2B1F] tracking-tight">{step.title}</h3>
-          <p className="text-sm text-[#D97706] font-serif italic">{step.subtitle}</p>
+          <h3 className="t-h3 text-[#3D2B1F]">{step.title}</h3>
+          <p className="font-serif text-lg italic text-[#B45309]">{step.subtitle}</p>
           <p className="text-sm text-[#6B5B4F] leading-relaxed pt-2">{step.description}</p>
-          <div className="relative aspect-[16/10] w-full rounded-xl border border-[#3D2B1F]/10 bg-[#FAF6F1] overflow-hidden my-4">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.97 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            className="relative aspect-[16/10] w-full rounded-xl border border-[#3D2B1F]/10 bg-[#FAF6F1] overflow-hidden my-4"
+          >
             <div className="absolute inset-4 z-0 flex items-center justify-center">
               {step.blueprintSvg}
             </div>
-          </div>
+          </motion.div>
         </div>
 
         <div className="space-y-8">
@@ -195,24 +255,36 @@ const RightScrollTrigger = ({
                 A
               </div>
               <div>
-                <h4 className="font-serif text-base text-[#3D2B1F] font-bold">Client Inputs</h4>
-                <p className="text-[9px] font-mono text-[#9B8B7A] uppercase tracking-wider">What you bring to the design desk</p>
+                <h4 className="t-h4 text-[#3D2B1F]">Client inputs</h4>
+                <p className="text-[10.5px] font-mono text-[#9B8B7A] uppercase tracking-wider">What you bring to the design desk</p>
               </div>
             </div>
-            <ul className="space-y-3 pl-1.5 ml-4 border-l border-[#3D2B1F]/10">
+            <motion.ul
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: "-40px" }}
+              variants={listVariants}
+              className="space-y-3 pl-1.5 ml-4 border-l border-[#3D2B1F]/10"
+            >
               {step.inputs.map((input, idx) => (
-                <li key={idx} className="flex items-start gap-2.5 text-sm text-[#6B5B4F] leading-relaxed">
+                <motion.li key={idx} variants={listItemVariants} className="flex items-start gap-2.5 text-sm text-[#6B5B4F] leading-relaxed">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#D97706]/60 mt-2 shrink-0" />
                   <span>{input}</span>
-                </li>
+                </motion.li>
               ))}
-            </ul>
+            </motion.ul>
           </div>
 
           {/* Separator gridline */}
           <div className="relative py-2">
-            <div className="h-[1px] w-full bg-[#3D2B1F]/5" />
-            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-white px-3 text-[9px] font-mono text-[#9B8B7A]/60 uppercase tracking-[0.2em]">
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+              variants={dividerVariants}
+              className="h-[1px] w-full bg-[#3D2B1F]/8 origin-left"
+            />
+            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-white px-3 text-[10.5px] font-mono text-[#9B8B7A]/60 uppercase tracking-[0.2em]">
               Exchange details
             </div>
           </div>
@@ -224,21 +296,27 @@ const RightScrollTrigger = ({
                 B
               </div>
               <div>
-                <h4 className="font-serif text-base text-[#D97706] font-bold">Deliverables</h4>
-                <p className="text-[9px] font-mono text-[#9B8B7A] uppercase tracking-wider">What we deliver back to you</p>
+                <h4 className="t-h4 text-[#B45309]">Deliverables</h4>
+                <p className="text-[10.5px] font-mono text-[#9B8B7A] uppercase tracking-wider">What we deliver back to you</p>
               </div>
             </div>
-            <ul className="space-y-3 pl-1.5 ml-4 border-l border-[#D97706]/20">
+            <motion.ul
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: "-40px" }}
+              variants={listVariants}
+              className="space-y-3 pl-1.5 ml-4 border-l border-[#D97706]/20"
+            >
               {step.deliverables.map((deliv, idx) => (
-                <li key={idx} className="flex items-start gap-2.5 text-sm text-[#3D2B1F] font-medium leading-relaxed">
+                <motion.li key={idx} variants={listItemVariants} className="flex items-start gap-2.5 text-sm text-[#3D2B1F] font-medium leading-relaxed">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#3D2B1F] mt-2 shrink-0" />
                   <span>{deliv}</span>
-                </li>
+                </motion.li>
               ))}
-            </ul>
+            </motion.ul>
           </div>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 };
@@ -246,21 +324,35 @@ const RightScrollTrigger = ({
 export default function ProcessPage() {
   const [activeStep, setActiveStep] = useState(1);
   const containerRef = useRef<HTMLDivElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
+  const stepsRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion() ?? false;
 
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
+  // Hero-scoped scroll: the backdrop and copy only react while the hero is on screen
+  const { scrollYProgress: heroProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+
+  const yBg = useTransform(heroProgress, [0, 1], reduceMotion ? [0, 0] : [0, 140]);
+  const scaleBg = useTransform(heroProgress, [0, 1], reduceMotion ? [1, 1] : [1, 1.1]);
+  const bgOpacity = useTransform(heroProgress, [0, 0.85], [1, 0.25]);
+  const contentY = useTransform(heroProgress, [0, 0.7], reduceMotion ? [0, 0] : [0, -70]);
+  const contentOpacity = useTransform(heroProgress, [0, 0.55], [1, 0]);
+  const cueOpacity = useTransform(heroProgress, [0, 0.12], [1, 0]);
+
+  // Continuous progress across the exchange cards — drives the drafting ruler
+  const { scrollYProgress: rawStepsProgress } = useScroll({
+    target: stepsRef,
     offset: ["start start", "end end"],
   });
-
-  const { scrollY } = useScroll();
-  const yBg = useTransform(scrollY, [0, 900], [0, 150]);
-  const scaleBg = useTransform(scrollY, [0, 900], [1, 1.08]);
-
-  const rulerProgress = useSpring(scrollYProgress, {
-    stiffness: 80,
-    damping: 25,
+  const stepsProgress = useSpring(rawStepsProgress, {
+    stiffness: 90,
+    damping: 24,
     restDelta: 0.001,
   });
+  const railWidth = useTransform(stepsProgress, [0, 1], ["0%", "100%"]);
+  const stepsPct = useTransform(stepsProgress, (v) => `${Math.round(v * 100)}`);
 
   // Get active step details
   const activeStepData = processSteps.find((s) => s.id === activeStep) || processSteps[0];
@@ -269,30 +361,22 @@ export default function ProcessPage() {
     <div className="bg-transparent min-h-screen text-[#3D2B1F] selection:bg-[#D97706] selection:text-white" ref={containerRef}>
       
       {/* ── Editorial Blueprint Hero ── */}
-      <section className="relative min-h-[90vh] flex flex-col justify-center items-center px-4 overflow-hidden border-b border-[#3D2B1F]/10">
+      <section ref={heroRef} className="relative min-h-[90vh] flex flex-col justify-center items-center px-4 overflow-hidden border-b border-[#3D2B1F]/10">
         <div className="absolute inset-0 z-0">
-          {/* Architecture Grid Pattern */}
-          <div
-            className="absolute inset-0 opacity-[0.03] z-20 pointer-events-none"
-            style={{
-              backgroundImage: `
-                linear-gradient(to right, #3D2B1F 1px, transparent 1px),
-                linear-gradient(to bottom, #3D2B1F 1px, transparent 1px)
-              `,
-              backgroundSize: "40px 40px",
-            }}
-          />
+          {/* Warm grain gradient over the washed-out photo */}
+          <div className="absolute inset-0 z-20 isolate opacity-70 pointer-events-none">
+            <GrainGradient tone="paper" />
+          </div>
           {/* Blueprint Parallax BG Image */}
           <motion.div
-            style={{ y: yBg, scale: scaleBg }}
+            style={{ y: yBg, scale: scaleBg, opacity: bgOpacity }}
             className="absolute inset-0 w-full h-[120%] z-0 grayscale sepia mix-blend-multiply"
           >
             <Image
-              src="/process.jpeg"
+              src="/process.webp"
               alt="Architectural workspace"
               fill
               priority
-              quality={90}
               className="object-cover object-center"
             />
           </motion.div>
@@ -302,8 +386,11 @@ export default function ProcessPage() {
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_30%,#FAF6F1_85%)] z-10" />
         </div>
 
-        {/* Hero Content */}
-        <div className="relative max-w-5xl mx-auto text-center z-30 pt-24 pb-16 px-4">
+        {/* Hero Content — drifts up and fades as the hero scrolls away */}
+        <motion.div
+          style={{ y: contentY, opacity: contentOpacity }}
+          className="relative max-w-5xl mx-auto text-center z-30 pt-24 pb-16 px-4"
+        >
           <motion.div
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -317,19 +404,19 @@ export default function ProcessPage() {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.1 }}
-            className="text-5xl sm:text-6xl md:text-8xl lg:text-[100px] font-serif text-[#3D2B1F] leading-[0.95] tracking-tight"
+            className="t-display text-[#3D2B1F]"
           >
-            Sculpting Space, <br />
-            <span className="italic text-[#D97706]">Step by Step</span>
+            Sculpting space, <br />
+            <span className="t-accent text-[#B45309]">step by step.</span>
           </motion.h1>
 
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
-            className="mt-8 text-lg sm:text-xl md:text-2xl text-[#6B5B4F] font-light max-w-3xl mx-auto leading-relaxed"
+            className="mt-8 t-lead text-[#6B5B4F] max-w-[52ch] mx-auto"
           >
-            Architectural projects demand absolute clarity. We guide you transparently through an editorial sequence, converting dreams into physical concrete structures.
+            Good buildings come from clear decisions. Five phases take you from a first conversation to the day we hand over the keys — and you always know what comes next.
           </motion.p>
 
           <motion.div
@@ -346,7 +433,22 @@ export default function ProcessPage() {
             <span className="text-[#D97706]">•</span>
             <span>DELIVER</span>
           </motion.div>
-        </div>
+        </motion.div>
+
+        {/* Scroll cue — fades out as soon as the hero starts leaving */}
+        <motion.div
+          style={{ opacity: cueOpacity }}
+          className="absolute bottom-8 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-2"
+        >
+          <span className="font-mono text-[10.5px] uppercase tracking-[0.3em] text-[#9B8B7A]">Scroll</span>
+          <div className="relative h-14 w-px bg-[#3D2B1F]/10 overflow-hidden">
+            <motion.span
+              className="absolute left-0 top-0 w-px h-5 bg-[#D97706]"
+              animate={reduceMotion ? undefined : { y: [-20, 56] }}
+              transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut", repeatDelay: 0.6 }}
+            />
+          </div>
+        </motion.div>
       </section>
 
       {/* ── Main Split-Scroll Section ── */}
@@ -357,20 +459,26 @@ export default function ProcessPage() {
           
           {/* Left Column: STICKY panel on Desktop */}
           <div className="w-full lg:w-[45%] lg:sticky lg:top-24 lg:h-[85vh] flex flex-col justify-center py-8 z-20">
-            {/* Dynamic Watermark Indicator */}
-            <div className="absolute top-10 left-0 pointer-events-none select-none text-[15vw] lg:text-[10vw] font-serif font-bold text-[#D97706]/3 opacity-[0.04] transition-all duration-700">
+            {/* Dynamic Watermark Indicator — crossfades on phase change */}
+            <motion.div
+              key={`wm-${activeStep}`}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 0.04, y: 0 }}
+              transition={{ duration: 0.7, ease: "easeOut" }}
+              className="absolute top-10 left-0 pointer-events-none select-none text-[15vw] lg:text-[10vw] font-display font-bold tracking-[-0.05em] text-[#D97706]"
+            >
               PHASE {activeStepData.phase}
-            </div>
+            </motion.div>
 
             {/* Smooth transition container */}
             <div className="hidden lg:block relative min-h-[60vh] flex flex-col justify-between">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={activeStep}
-                  initial={{ opacity: 0, y: 40 }}
+                  initial={{ opacity: 0, y: 28 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -40 }}
-                  transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                  exit={{ opacity: 0, y: -24 }}
+                  transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
                   className="space-y-6"
                 >
                   <div className="flex items-center gap-4">
@@ -382,11 +490,11 @@ export default function ProcessPage() {
                     </span>
                   </div>
 
-                  <h2 className="text-4xl sm:text-5xl md:text-6xl font-serif text-[#3D2B1F] tracking-tight leading-tight">
+                  <h2 className="t-h2 text-[#3D2B1F]">
                     {activeStepData.title}
                   </h2>
                   
-                  <p className="text-lg text-[#D97706] font-serif italic font-light">
+                  <p className="font-serif text-xl italic text-[#B45309]">
                     {activeStepData.subtitle}
                   </p>
 
@@ -397,53 +505,68 @@ export default function ProcessPage() {
                   {/* Drafting Blueprint Illustration Container */}
                   <div className="relative aspect-[16/10] w-full rounded-2xl border border-[#3D2B1F]/10 bg-[#FAF6F1] shadow-[inset_0_4px_20px_rgba(61,43,31,0.02)] overflow-hidden group/blueprint mt-6">
                     <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_40%,rgba(250,246,241,0.8)_100%)] z-10 pointer-events-none" />
-                    <div
-                      className="absolute inset-0 opacity-[0.02] pointer-events-none"
-                      style={{
-                        backgroundImage: "linear-gradient(#3d2b1f 1px, transparent 1px), linear-gradient(90deg, #3d2b1f 1px, transparent 1px)",
-                        backgroundSize: "20px 20px",
-                      }}
-                    />
                     <div className="absolute inset-6 z-0 flex items-center justify-center transition-transform duration-700 group-hover/blueprint:scale-105">
                       {activeStepData.blueprintSvg}
                     </div>
-                    <div className="absolute top-4 left-4 font-mono text-[9px] text-[#9B8B7A]/60 uppercase tracking-widest">
+                    <div className="absolute top-4 left-4 font-mono text-[10.5px] text-[#9B8B7A]/60 uppercase tracking-widest">
                       DET.REF_ {activeStepData.phase}/2026
                     </div>
-                    <div className="absolute bottom-4 right-4 font-mono text-[9px] text-[#9B8B7A]/60">
+                    <div className="absolute bottom-4 right-4 font-mono text-[10.5px] text-[#9B8B7A]/60">
                       SCALE: NTS
                     </div>
                   </div>
                 </motion.div>
               </AnimatePresence>
 
-              {/* Interactive bottom timeline ruler */}
-              <div className="pt-8 flex items-center gap-4 border-t border-[#3D2B1F]/5">
-                <div className="flex items-center gap-2">
-                  {processSteps.map((s) => (
-                    <button
-                      key={s.id}
-                      onClick={() => {
-                        const el = document.getElementById(`step-${s.id}`);
-                        el?.scrollIntoView({ behavior: "smooth" });
-                      }}
-                      className={cn(
-                        "h-2 rounded-full transition-all duration-300",
-                        activeStep === s.id ? "w-8 bg-[#D97706]" : "w-2 bg-[#3D2B1F]/10 hover:bg-[#3D2B1F]/30"
-                      )}
-                      title={`Go to Phase ${s.phase}`}
-                    />
-                  ))}
+              {/* Interactive drafting ruler — live scroll progress across the phases */}
+              <div className="pt-8 border-t border-[#3D2B1F]/5 space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-[10px] text-[#9B8B7A] uppercase tracking-widest">
+                    Drafting Progress
+                  </span>
+                  <span className="font-mono text-[10px] text-[#D97706] uppercase tracking-widest tabular-nums">
+                    <motion.span>{stepsPct}</motion.span>
+                    <span>%</span>
+                  </span>
                 </div>
-                <span className="font-mono text-[10px] text-[#9B8B7A] uppercase tracking-widest">
-                  Phase 0{activeStep} of 05
-                </span>
+                <div className="flex items-center gap-3">
+                  <div className="relative h-1 flex-1 rounded-full bg-[#3D2B1F]/[0.06]">
+                    {/* Amber fill grows with scroll, ending in a glowing needle */}
+                    <motion.div
+                      className="absolute left-0 top-0 h-full rounded-full bg-gradient-to-r from-[#D97706]/30 to-[#D97706]"
+                      style={{ width: railWidth }}
+                    >
+                      <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-2.5 h-2.5 rounded-full bg-[#D97706] shadow-[0_0_10px_rgba(217,119,6,0.5)]" />
+                    </motion.div>
+                    {/* Phase tick buttons */}
+                    {processSteps.map((s) => (
+                      <button
+                        key={s.id}
+                        onClick={() => {
+                          const el = document.getElementById(`step-${s.id}`);
+                          el?.scrollIntoView({ behavior: "smooth", block: "center" });
+                        }}
+                        style={{ left: `${((s.id - 1) / (processSteps.length - 1)) * 100}%` }}
+                        className={cn(
+                          "absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full border transition-all duration-300",
+                          activeStep === s.id
+                            ? "bg-[#D97706] border-[#D97706] scale-125 shadow-[0_0_8px_rgba(217,119,6,0.4)]"
+                            : "bg-[#FAF6F1] border-[#3D2B1F]/25 hover:border-[#D97706]/70 hover:scale-110"
+                        )}
+                        title={`Go to Phase ${s.phase}`}
+                      />
+                    ))}
+                  </div>
+                  <span className="font-mono text-[10px] text-[#9B8B7A] uppercase tracking-widest shrink-0">
+                    Phase 0{activeStep} / 05
+                  </span>
+                </div>
               </div>
             </div>
           </div>
 
           {/* Right Column: Scrollable Exchange Cards */}
-          <div className="w-full lg:w-[50%] lg:ml-auto">
+          <div ref={stepsRef} className="w-full lg:w-[50%] lg:ml-auto">
             {processSteps.map((step) => (
               <RightScrollTrigger
                 key={step.id}
@@ -458,40 +581,43 @@ export default function ProcessPage() {
         {/* ── Bottom CTA ── */}
         <div className="py-24 md:py-36">
           <motion.div
-            whileInView={{ opacity: 1, y: 0 }}
-            initial={{ opacity: 0, y: 30 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
-            className="relative bg-[#3D2B1F] text-[#FAF6F1] rounded-[32px] p-8 sm:p-16 md:p-24 shadow-2xl overflow-hidden"
+            initial={reduceMotion ? { opacity: 0 } : "hidden"}
+            whileInView={reduceMotion ? { opacity: 1 } : "visible"}
+            viewport={{ once: true, margin: "-15% 0px" }}
+            variants={ctaVariants}
+            className="relative isolate text-[#FAF6F1] p-8 sm:p-16 md:p-24 shadow-2xl overflow-hidden"
           >
-            {/* Elegant glowing background circles */}
-            <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-[#D97706] rounded-full blur-[160px] opacity-15 translate-x-1/3 -translate-y-1/3" />
-            <div className="absolute bottom-0 left-0 w-[300px] h-[300px] bg-[#D97706] rounded-full blur-[140px] opacity-10 -translate-x-1/3 translate-y-1/3" />
-            
-            {/* Technical grid backdrop */}
-            <div
-              className="absolute inset-0 opacity-[0.02] pointer-events-none"
-              style={{
-                backgroundImage: "linear-gradient(#FAF6F1 1px, transparent 1px), linear-gradient(90deg, #FAF6F1 1px, transparent 1px)",
-                backgroundSize: "30px 30px",
-              }}
-            />
+            <GrainGradient tone="ember" />
 
             <div className="relative z-10 max-w-3xl mx-auto text-center space-y-8">
-              <span className="font-mono text-xs uppercase tracking-[0.3em] text-[#D97706]">
+              <motion.span
+                variants={ctaItem}
+                className="block font-mono text-xs uppercase tracking-[0.3em] text-[#D97706]"
+              >
                 Initiate Consultation
-              </span>
+              </motion.span>
               
-              <h2 className="text-4xl sm:text-5xl md:text-7xl font-serif leading-none tracking-tight">
-                Ready to translate <br />
-                <span className="italic text-[#D97706]">your vision?</span>
+              <h2 className="t-h2 !text-[clamp(2.25rem,1.4rem+3.6vw,5rem)]">
+                <span className="block overflow-hidden pb-2">
+                  <motion.span variants={ctaLineMask} className="block">
+                    Ready to translate
+                  </motion.span>
+                </span>
+                <span className="block overflow-hidden pb-3">
+                  <motion.span variants={ctaLineMask} className="block t-accent text-[#F0B266]">
+                    your vision?
+                  </motion.span>
+                </span>
               </h2>
               
-              <p className="text-[#FAF6F1]/70 text-base sm:text-lg md:text-xl font-light max-w-xl mx-auto leading-relaxed">
+              <motion.p
+                variants={ctaItem}
+                className="text-[#FAF6F1]/70 t-lead max-w-[46ch] mx-auto"
+              >
                 Step one is simple: we talk. Share your ideas, site details, and requirements. We will sketch the direction.
-              </p>
+              </motion.p>
               
-              <div className="pt-6">
+              <motion.div variants={ctaItem} className="pt-6">
                 <Link
                   href="/contact"
                   className="inline-flex items-center gap-3 px-8 sm:px-12 py-4 sm:py-5 bg-[#D97706] text-white rounded-full text-base sm:text-lg font-medium transition-all hover:bg-white hover:text-[#3D2B1F] hover:scale-105 shadow-xl group min-h-12"
@@ -520,7 +646,7 @@ export default function ProcessPage() {
                     />
                   </svg>
                 </Link>
-              </div>
+              </motion.div>
             </div>
           </motion.div>
         </div>

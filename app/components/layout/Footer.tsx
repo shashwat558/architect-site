@@ -1,236 +1,168 @@
 "use client";
 
 import Link from "next/link";
-import { motion, useInView, useScroll, useTransform } from "motion/react";
-import { useRef, useState, useEffect } from "react";
 import Image from "next/image";
-import Magnetic from "../ui/Magnetic";
-import {
-  footerPages,
-  footerProjects,
-  resourceLinks,
-  socialNetworks,
-  legalLinks,
-} from "../../config/navigation";
+import { motion, useInView } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import { footerPages, services, studio } from "../../config/navigation";
 
-// Simple link list — uses CSS transitions instead of individual motion.li elements
-const LinkList = ({ items }: { items: { name: string; href: string }[] }) => (
-  <ul className="space-y-2">
-    {items.map((item) => (
-      <li key={item.name}>
-        <Link
-          href={item.href}
-          className="text-[#3D2B1F] text-sm hover:text-[#D97706] transition-all duration-200 inline-block hover:translate-x-1 font-bold"
-        >
-          {item.name}
-        </Link>
-      </li>
-    ))}
-  </ul>
-);
+const EASE = [0.16, 1, 0.3, 1] as const;
+
+/**
+ * Studio local time. Isolated so its tick re-renders only this span — the old
+ * footer re-rendered its whole tree every second. Minute precision is plenty.
+ */
+function StudioClock() {
+  const [time, setTime] = useState<string | null>(null);
+  useEffect(() => {
+    const fmt = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Kolkata",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    });
+    const tick = () => setTime(fmt.format(new Date()));
+    tick();
+    const id = setInterval(tick, 30_000);
+    return () => clearInterval(id);
+  }, []);
+  return (
+    <span className="tabular-nums" suppressHydrationWarning>
+      {time ?? "--:--"} IST
+    </span>
+  );
+}
+
+function FooterColumn({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <p className="t-eyebrow text-[#3D2B1F]/50">{title}</p>
+      <div className="mt-5">{children}</div>
+    </div>
+  );
+}
 
 export default function Footer({ footerBgUrl }: { footerBgUrl?: string | null }) {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
-
-  // Parallax scroll effect for background image
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "end start"],
-  });
-  const bgY = useTransform(scrollYProgress, [0, 1], ["-10%", "10%"]);
-
-  // Live IST Clock (India Standard Time)
-  const [time, setTime] = useState("");
-  useEffect(() => {
-    const updateClock = () => {
-      const options: Intl.DateTimeFormatOptions = {
-        timeZone: "Asia/Kolkata",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: false,
-      };
-      setTime(new Date().toLocaleTimeString("en-US", options));
-    };
-    updateClock();
-    const interval = setInterval(updateClock, 1000);
-    return () => clearInterval(interval);
-  }, []);
+  const markRef = useRef<HTMLDivElement>(null);
+  const markInView = useInView(markRef, { once: true, margin: "-10% 0px" });
+  const year = new Date().getFullYear();
 
   return (
-    <div className="w-full px-4 md:px-8 pb-4 md:pb-8 pt-8 bg-transparent">
-      <footer
-        ref={ref}
-        className="relative overflow-hidden rounded-[2rem] md:rounded-[3.5rem] border border-[#E5DDD0] pt-20 pb-8 px-6 sm:px-12 md:px-16 lg:px-20 min-h-[650px] flex flex-col justify-between"
-      >
-        {/* Background Color & Image Layers */}
-        <div className="absolute inset-0 bg-[#FAF6F1] -z-20" />
-        <div className="absolute inset-0 -z-10 select-none pointer-events-none overflow-hidden">
-          <motion.div style={{ y: bgY }} className="absolute inset-0 h-[120%] w-full -top-[10%]">
-            <Image
-              src={footerBgUrl || "/footer.jpeg"}
-              alt="AD.RS Design Studio Background"
-              fill
-              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 95vw, 90vw"
-              loading="lazy"
-              className="object-cover opacity-90 transition-transform duration-700"
-            />
-          </motion.div>
+    <div className="px-3 pb-3 pt-10 md:px-5 md:pb-5">
+      <footer className="relative isolate overflow-hidden border border-[#3D2B1F]/10 bg-[#FAF6F1]">
+        {/* Backdrop photograph, washed into the paper */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+          <Image
+            src={footerBgUrl || "/footer.webp"}
+            alt=""
+            fill
+            loading="lazy"
+            sizes="100vw"
+            className="object-cover opacity-80"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#FAF6F1]/80 via-[#FAF6F1]/55 to-[#FAF6F1]/20" />
         </div>
 
-        {/* Content Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-10 lg:gap-6 relative z-10">
-          {/* Logo & Company Info */}
-          <div className="md:col-span-2 space-y-6">
-            <div className="flex items-center w-16 h-16">
-              <svg width="64" height="64" viewBox="0 0 80 80" fill="none">
-                <circle cx="40" cy="25" r="14" fill="#9CAF7E" />
-                <circle cx="22" cy="50" r="14" fill="#9CAF7E" />
-                <circle cx="58" cy="50" r="14" fill="#9CAF7E" />
-                <circle cx="40" cy="40" r="10" fill="#FAF6F1" />
-              </svg>
-            </div>
-            <div className="space-y-1">
-              <p className="text-[#3D2B1F] font-serif text-lg font-bold tracking-wider">AD.RS DESIGN</p>
-              <p className="text-[#3D2B1F]/60 text-[10px] tracking-widest font-mono font-bold uppercase">ESTD. 2025</p>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[#3D2B1F] text-sm pt-2">
-              <div className="space-y-1">
-                <p className="font-serif italic text-base font-bold">A-344, New Minal Residency, J.K. Road, Bhopal -21</p>
-                <p className="text-[#3D2B1F]/60 text-xs font-mono font-semibold">({time || "00:00:00"} IST)</p>
-              </div>
-              <div className="space-y-1">
-                <p className="hover:text-[#D97706] transition-colors font-bold">
-                  <a href="mailto:adrsdesignstudio@gmail.com">adrsdesignstudio@gmail.com</a>
-                </p>
-                <p className="hover:text-[#D97706] transition-colors font-bold">
-                  <a href="tel:+919406557292">+91 94065 57292</a>
-                </p>
-                <p className="hover:text-[#D97706] transition-colors font-bold">
-                  <a href="tel:+919406541910">+91 94065 41910</a>
-                </p>
-                <p className="hover:text-[#D97706] transition-colors font-bold">
-                  <a href="https://instagram.com/ad.rsdesignstudio" target="_blank" rel="noopener noreferrer">IG: ad.rsdesignstudio</a>
-                </p>
-              </div>
+        <div className="shell pt-16 md:pt-24">
+          {/* Closing statement */}
+          <div className="flex flex-col gap-8 border-b border-[#3D2B1F]/15 pb-14 md:flex-row md:items-end md:justify-between md:pb-20">
+            <h2 className="t-h2 max-w-[16ch] text-[#3D2B1F]">
+              Have a space in mind? <span className="t-accent text-[#B45309]">Let&rsquo;s draw it.</span>
+            </h2>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Link href="/contact" className="btn btn-solid">
+                Start a project
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <path d="M7 17L17 7M17 7H7M17 7V17" />
+                </svg>
+              </Link>
+              <a href={`mailto:${studio.email}`} className="btn btn-outline bg-[#FAF6F1]/50">
+                Email the studio
+              </a>
             </div>
           </div>
 
-          {/* Pages */}
-          <div className="space-y-4">
-            <h4 className="text-[#3D2B1F] text-xs uppercase tracking-widest font-bold border-b border-[#3D2B1F]/20 pb-2">
-              Pages
-            </h4>
-            <LinkList items={footerPages} />
-          </div>
-
-          {/* Achievements */}
-          <div className="space-y-4">
-            <h4 className="text-[#3D2B1F] text-xs uppercase tracking-widest font-bold border-b border-[#3D2B1F]/20 pb-2">
-              Achievements
-            </h4>
-            <LinkList items={footerProjects} />
-          </div>
-
-          {/* Resources */}
-          <div className="space-y-4">
-            <h4 className="text-[#3D2B1F] text-xs uppercase tracking-widest font-bold border-b border-[#3D2B1F]/20 pb-2">
-              Resources
-            </h4>
-            <LinkList items={resourceLinks} />
-          </div>
-
-          {/* CTA / Start a Project */}
-          <div className="space-y-4 flex flex-col justify-between">
-            <div className="space-y-2">
-              <h4 className="text-[#3D2B1F] text-xs uppercase tracking-widest font-bold border-b border-[#3D2B1F]/20 pb-2">
-                Start a Project
-              </h4>
-              <p className="text-[#3D2B1F]/90 text-xs font-semibold leading-relaxed">
-                Interested in working with us? Let's build something extraordinary.
-              </p>
+          {/* Columns */}
+          <div className="grid grid-cols-2 gap-x-6 gap-y-12 py-14 md:grid-cols-12 md:py-16">
+            <div className="col-span-2 md:col-span-4">
+              <FooterColumn title="Studio">
+                <address className="not-italic text-[0.9375rem] leading-relaxed text-[#3D2B1F]">
+                  {studio.addressLines.map((l) => (
+                    <span key={l} className="block">{l}</span>
+                  ))}
+                </address>
+                <p className="mt-4 t-caption text-[#3D2B1F]/55">
+                  Local time · <StudioClock />
+                </p>
+              </FooterColumn>
             </div>
-            <div className="pt-2">
-              <Magnetic>
-                <div className="inline-block">
-                  <Link
-                    href="/contact"
-                    className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-[#3D2B1F] text-[#FAF6F1] text-xs font-bold hover:bg-[#D97706] transition-all duration-300 shadow-md hover:shadow-lg group"
-                  >
-                    <span>Say Hello</span>
-                    <svg
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    >
-                      <path d="M7 17L17 7M17 7H7M17 7V17" />
-                    </svg>
-                  </Link>
-                </div>
-              </Magnetic>
+
+            <div className="md:col-span-2">
+              <FooterColumn title="Pages">
+                <ul className="space-y-2 text-[0.9375rem]">
+                  {footerPages.map((p) => (
+                    <li key={p.href}>
+                      <Link href={p.href} className="link-draw text-[#3D2B1F]/80 hover:text-[#3D2B1F]">
+                        {p.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </FooterColumn>
             </div>
+
+            <div className="md:col-span-3">
+              <FooterColumn title="Services">
+                <ul className="space-y-2 text-[0.9375rem] text-[#3D2B1F]/80">
+                  {services.map((s) => (
+                    <li key={s.name}>{s.name}</li>
+                  ))}
+                </ul>
+              </FooterColumn>
+            </div>
+
+            <div className="col-span-2 md:col-span-3">
+              <FooterColumn title="Contact">
+                <ul className="space-y-2 text-[0.9375rem]">
+                  <li>
+                    <a href={`mailto:${studio.email}`} className="link-draw break-all text-[#3D2B1F]/80 hover:text-[#3D2B1F]">
+                      {studio.email}
+                    </a>
+                  </li>
+                  {studio.phones.map((p) => (
+                    <li key={p.href}>
+                      <a href={p.href} className="link-draw tabular-nums text-[#3D2B1F]/80 hover:text-[#3D2B1F]">
+                        {p.label}
+                      </a>
+                    </li>
+                  ))}
+                  <li>
+                    <a href={studio.instagram.href} target="_blank" rel="noopener noreferrer" className="link-draw text-[#3D2B1F]/80 hover:text-[#3D2B1F]">
+                      Instagram ↗
+                    </a>
+                  </li>
+                </ul>
+              </FooterColumn>
+            </div>
+          </div>
+
+          {/* Base line */}
+          <div className="flex flex-col gap-2 border-t border-[#3D2B1F]/15 py-6 t-caption text-[#3D2B1F]/55 sm:flex-row sm:items-center sm:justify-between">
+            <span>© {year} {studio.name}</span>
+            <span>Architecture · Interiors · Since {studio.founded}</span>
           </div>
         </div>
 
-        {/* Bottom Section */}
-        <div className="space-y-8 mt-12">
-          {/* Networks & Legal row */}
-          <div className="pt-6 border-t border-[#3D2B1F]/20 flex flex-col sm:flex-row justify-between items-center gap-4 relative z-10">
-            {/* Networks */}
-            <div className="flex items-center gap-4">
-              <span className="text-[#3D2B1F]/70 text-xs uppercase tracking-widest font-mono font-bold">Networks</span>
-              <div className="flex gap-4">
-                {socialNetworks.map((network) => (
-                  <Link
-                    key={network.name}
-                    href={network.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[#3D2B1F] text-sm hover:text-[#D97706] transition-colors duration-200 font-bold"
-                  >
-                    {network.name}
-                  </Link>
-                ))}
-              </div>
-            </div>
-
-            {/* Legal */}
-            <div className="flex items-center gap-4">
-              <span className="text-[#3D2B1F]/70 text-xs uppercase tracking-widest font-mono font-bold">Legal</span>
-              <div className="flex gap-4">
-                {legalLinks.map((item) => (
-                  <Link
-                    key={item.name}
-                    href={item.href}
-                    className="text-[#3D2B1F] text-sm hover:text-[#D97706] transition-colors duration-200 font-bold"
-                  >
-                    {item.name}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Huge ADRS Text Signature */}
-          <div className="relative overflow-hidden w-full select-none pt-4">
-            <motion.div
-              initial={{ y: "85%", opacity: 0 }}
-              animate={isInView ? { y: "0%", opacity: 1 } : { y: "85%", opacity: 0 }}
-              transition={{ duration: 1.5, ease: [0.16, 1, 0.3, 1] }}
-              className="flex justify-center items-end"
-            >
-              <h2
-                className="font-serif text-[18vw] md:text-[22vw] font-black tracking-tight uppercase leading-[0.7] text-center w-full select-none text-transparent bg-clip-text bg-gradient-to-b from-[#3D2B1F] via-[#3D2B1F]/65 to-transparent translate-y-[12%] pb-2"
-              >
-                ADRS
-              </h2>
-            </motion.div>
-          </div>
+        {/* Wordmark */}
+        <div ref={markRef} aria-hidden="true" className="select-none overflow-hidden">
+          <motion.p
+            initial={{ y: "40%", opacity: 0 }}
+            animate={markInView ? { y: "18%", opacity: 1 } : undefined}
+            transition={{ duration: 1.4, ease: EASE }}
+            className="text-center font-display font-bold uppercase leading-[0.8] tracking-[-0.06em] text-[25vw] text-transparent bg-clip-text bg-gradient-to-b from-[#3D2B1F] to-[#3D2B1F]/10"
+          >
+            AD<span className="text-[#D97706]/80 [-webkit-text-fill-color:currentColor]">.</span>RS
+          </motion.p>
         </div>
       </footer>
     </div>

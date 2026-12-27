@@ -1,11 +1,15 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { AnimatePresence } from "motion/react";
 import dynamic from "next/dynamic";
 import { Suspense } from "react";
 import { getActiveLoader } from "./components/loaders/loaderConfig";
-import PoeticHero from "./components/hero/PoeticHero";
+import { markIntroSeen, useIntroSeen } from "./lib/intro";
+// Only the live hero is imported: importing every variant shipped ~2k lines of
+// unused WebGL to every visitor. Alternatives live beside it in
+// ./components/hero (InkRidgesHero, DitherHero, PoeticHero) — swap this import.
+import Hero from "./components/hero/InkSkylineHero";
 import { Testimonials } from "./components/sections";
 import type {
   HeroData,
@@ -15,8 +19,7 @@ import type {
   TestimonialsSectionData,
 } from "./data/types";
 
-// Lazy-load heavy below-fold sections — ssr:true so they produce server HTML
-// (avoids CLS from blank placeholders popping in)
+// Below-fold sections are code-split but still server-rendered (no CLS).
 const Projects = dynamic(() => import("./components/sections/Projects"), {
   loading: () => <div className="h-24" />,
 });
@@ -44,42 +47,43 @@ type HomeClientProps = {
 export default function HomeClient({
   heroData,
   heroBgUrl,
-  heroSlides,
   projectsSectionData,
   pillarsSectionData,
   testimonialsSectionData,
   projectCTAData,
 }: HomeClientProps) {
-  const [loading, setLoading] = useState(true);
+  // The intro plays once per session. Coming back to "/" (client navigation
+  // or reload) skips straight to the page.
+  const introSeen = useIntroSeen();
+  const [introDone, setIntroDone] = useState(false);
+  const loading = !introSeen && !introDone;
 
-  // Prevent body scroll while the intro loader is visible, and tell the
-  // Lenis smooth-scroller (mounted in the root layout) to stop/start with it.
-  // Without this, wheel input queues up inside Lenis during the intro and
-  // releases as a jump the moment the loader lifts — felt as first-scroll lag.
-  useEffect(() => {
-    document.body.style.overflow = loading ? "hidden" : "auto";
-    window.dispatchEvent(
-      new CustomEvent(loading ? "lenis:stop" : "lenis:start")
-    );
-    return () => {
-      document.body.style.overflow = "auto";
-    };
-  }, [loading]);
+  const finishIntro = useCallback(() => {
+    markIntroSeen();
+    setIntroDone(true);
+  }, []);
 
-  // If this page unmounts mid-intro (navigation), make sure Lenis is running.
+  // Lock scroll (body + Lenis) only while the intro is actually on screen.
+  // Without stopping Lenis, wheel input queues during the intro and releases
+  // as a jump the moment the loader lifts.
   useEffect(() => {
+    if (!loading) return;
+    document.body.style.overflow = "hidden";
+    window.dispatchEvent(new CustomEvent("lenis:stop"));
     return () => {
+      document.body.style.overflow = "";
       window.dispatchEvent(new CustomEvent("lenis:start"));
     };
-  }, []);
+  }, [loading]);
 
   return (
     <div className="min-h-screen bg-transparent relative">
       <AnimatePresence mode="wait">
-        {loading && <ActiveLoader onComplete={() => setLoading(false)} />}
+        {loading && <ActiveLoader onComplete={finishIntro} />}
       </AnimatePresence>
 
       <div
+        data-intro-gate
         className={
           loading
             ? "opacity-0 invisible"
@@ -87,18 +91,26 @@ export default function HomeClient({
         }
       >
         <main>
-          <div className="relative w-full overflow-hidden">
-            <PoeticHero data={heroData} active={!loading} carouselPaused={loading} bgUrl={heroBgUrl} slides={heroSlides} />
-          </div>
+          {/* The WebGL hero mounts once the intro is gone so its brush-in
+              paints on screen instead of behind the loader. On return visits
+              there is no intro, so it mounts immediately. */}
+          {!loading ? (
+            <div className="relative w-full overflow-hidden">
+              <Hero data={heroData} active bgUrl={heroBgUrl} />
+            </div>
+          ) : (
+            <div className="h-[88svh] md:h-[100svh]" aria-hidden="true" />
+          )}
 
           <Suspense fallback={<div className="h-24" />}>
             <Projects data={projectsSectionData} />
           </Suspense>
-          <div className="cv-auto">
-            <Suspense fallback={<div className="h-24" />}>
-              <Pillars data={pillarsSectionData} />
-            </Suspense>
-          </div>
+          {/* Not wrapped in .cv-auto: content-visibility skips layout for
+              off-screen content, so its scroll-reveal observers could miss
+              a fast scroll and leave the section invisible. */}
+          <Suspense fallback={<div className="h-24" />}>
+            <Pillars data={pillarsSectionData} />
+          </Suspense>
           <Testimonials data={testimonialsSectionData} />
           <Suspense fallback={<div className="h-24" />}>
             <ProjectCTA data={projectCTAData} />
